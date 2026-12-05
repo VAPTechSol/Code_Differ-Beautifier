@@ -16,10 +16,15 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   FolderOpen,
   Type,
   FileCode2,
-  Shield
+  Shield,
+  SlidersHorizontal,
+  ArrowDownAZ,
+  ArrowLeftToLine,
+  ArrowRightToLine
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
@@ -34,6 +39,8 @@ import {
   downloadHtmlReport,
   encodeDiffShare, 
   decodeDiffShare,
+  applyHunkMerge,
+  sortAndFormatJson,
   type DiffHunk
 } from '../utils/diffUtils';
 import { 
@@ -245,6 +252,19 @@ export default function CodeDiff() {
     target: 'original' | 'modified';
     secrets: DetectedSecret[];
   } | null>(null);
+  const [openMenu, setOpenMenu] = useState<'options' | 'export' | null>(null);
+  const [dragTarget, setDragTarget] = useState<'original' | 'modified' | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleToggleAutoMask = (enabled: boolean) => {
     setAutoMaskSecrets(enabled);
@@ -378,10 +398,7 @@ export default function CodeDiff() {
     });
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'original' | 'modified') => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const loadFileIntoPanel = useCallback((file: File, target: 'original' | 'modified') => {
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
@@ -412,9 +429,8 @@ export default function CodeDiff() {
         }
       }
 
-      addToast(`Uploaded ${file.name}`, `Loaded into ${target} editor`, 'success');
+      addToast(`Loaded ${file.name}`, `Loaded into ${target} editor`, 'success');
 
-      // Auto-detect language extension
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext) {
         const langMap: Record<string, string> = {
@@ -458,6 +474,73 @@ export default function CodeDiff() {
       }
     };
     reader.readAsText(file);
+  }, [autoMaskSecrets, addToast]);
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'original' | 'modified') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    loadFileIntoPanel(file, target);
+    e.target.value = '';
+  };
+
+  const handleEditorDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeft = !splitView || (e.clientX - rect.left) < rect.width / 2;
+    setDragTarget(isLeft ? 'original' : 'modified');
+  };
+
+  const handleEditorDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const target = dragTarget || 'original';
+    setDragTarget(null);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      loadFileIntoPanel(file, target);
+    }
+  };
+
+  const handleNormalizeJson = () => {
+    try {
+      const nextOrig = originalCode.trim() ? sortAndFormatJson(originalCode) : originalCode;
+      const nextMod = modifiedCode.trim() ? sortAndFormatJson(modifiedCode) : modifiedCode;
+      setOriginalCode(nextOrig);
+      setModifiedCode(nextMod);
+      setLanguage('json');
+      if (diffEditorRef.current) {
+        diffEditorRef.current.getOriginalEditor().setValue(nextOrig);
+        diffEditorRef.current.getModifiedEditor().setValue(nextMod);
+      }
+      addToast('JSON Normalized', 'Sorted object keys & formatted both panels', 'success');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Invalid JSON syntax';
+      addToast('JSON Parse Error', msg, 'warning');
+    }
+  };
+
+  const handleMergeActiveHunk = (direction: 'orig-to-mod' | 'mod-to-orig') => {
+    if (detailedDiff.hunks.length === 0) return;
+    const safeIdx = Math.min(activeHunkIndex, detailedDiff.hunks.length - 1);
+    const hunk = detailedDiff.hunks[safeIdx];
+    if (!hunk) return;
+
+    if (direction === 'orig-to-mod') {
+      const updated = applyHunkMerge(modifiedCode, hunk, 'orig-to-mod');
+      setModifiedCode(updated);
+      if (diffEditorRef.current) {
+        diffEditorRef.current.getModifiedEditor().setValue(updated);
+      }
+      addToast('Applied Original → Modified', `Merged change #${safeIdx + 1}`, 'success');
+    } else {
+      const updated = applyHunkMerge(originalCode, hunk, 'mod-to-orig');
+      setOriginalCode(updated);
+      if (diffEditorRef.current) {
+        diffEditorRef.current.getOriginalEditor().setValue(updated);
+      }
+      addToast('Applied Modified → Original', `Merged change #${safeIdx + 1}`, 'success');
+    }
+    setActiveHunkIndex(0);
   };
 
   const handleSwap = () => {
@@ -580,8 +663,10 @@ export default function CodeDiff() {
   const isIdentical = originalCode.trim() === modifiedCode.trim();
   const { stats, hunks } = detailedDiff;
 
+  const activeOptionCount = (ignoreWhitespace ? 1 : 0) + (ignoreCase ? 1 : 0) + (wordWrap ? 1 : 0);
+
   return (
-    <div className="animate-fade-in flex flex-col gap-3.5 flex-1 min-h-0 relative">
+    <div className="animate-fade-in flex flex-col gap-2.5 flex-1 min-h-0 relative">
       
       {/* Toast Notification Container */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
@@ -607,30 +692,23 @@ export default function CodeDiff() {
         onToggleAutoMask={handleToggleAutoMask}
       />
 
-      {/* Control bar */}
-      <div className="card p-3 flex flex-wrap items-center justify-between gap-4 shrink-0 transition-all duration-300">
-        <div className="flex flex-wrap items-center gap-4">
-          
-          {/* Language Selector */}
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Language</span>
-            <select 
-              value={language} 
-              onChange={(e) => setLanguage(e.target.value)}
-              className="py-1 px-3 pr-8"
-            >
-              {LANGUAGES.map(lang => (
-                <option key={lang.value} value={lang.value}>{lang.label}</option>
-              ))}
-            </select>
-          </div>
+      {/* Single-Row Clean Workspace Header */}
+      <div ref={menuContainerRef} className="flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-30">
+        {/* Left Cluster: Language, Samples, View Mode, Options */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <select 
+            value={language} 
+            onChange={(e) => setLanguage(e.target.value)}
+            className="h-8 py-1 px-2.5 pr-7 text-xs font-medium shadow-2xs"
+            title="Select Language"
+          >
+            {LANGUAGES.map(lang => (
+              <option key={lang.value} value={lang.value}>{lang.label}</option>
+            ))}
+          </select>
 
-          {/* Sample Presets Dropdown */}
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-              <FolderOpen size={11} className="text-[#ff6b00]" />
-              Samples
-            </span>
+          <div className="relative flex items-center">
+            <FolderOpen size={13} className="text-[#ff6b00] absolute left-2.5 pointer-events-none z-10" />
             <select
               defaultValue=""
               onChange={(e) => {
@@ -639,263 +717,261 @@ export default function CodeDiff() {
                   e.target.value = '';
                 }
               }}
-              className="py-1 px-3 pr-8"
+              className="h-8 py-1 !pl-8 pr-7 text-xs font-medium shadow-2xs max-w-[130px]"
+              title="Load Sample Preset"
             >
-              <option value="" disabled>Load Sample Preset...</option>
+              <option value="" disabled>Samples...</option>
               {DIFF_PRESETS.map(preset => (
                 <option key={preset.id} value={preset.id}>{preset.title}</option>
               ))}
             </select>
           </div>
 
-          {/* Layout Split / Unified Toggle */}
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Layout</span>
-            <div className="flex bg-zinc-100/80 dark:bg-zinc-800/80 border-2 border-zinc-200 dark:border-zinc-700 rounded-lg p-0.5">
-              <button 
-                onClick={() => {
-                  setSplitView(true);
-                  localStorage.setItem('align-diff-split', 'true');
-                }}
-                className={`p-1 px-2.5 rounded-md transition-all btn-spring flex items-center justify-center gap-1.5 ${
-                  splitView 
-                    ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold border border-black dark:border-zinc-200 shadow-sm' 
-                    : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white border border-transparent'
-                }`}
-                title="Side-by-side Split View"
-              >
-                <Columns size={13} />
-                <span className="text-[10px] font-bold font-mono">Split</span>
-              </button>
-              <button 
-                onClick={() => {
-                  setSplitView(false);
-                  localStorage.setItem('align-diff-split', 'false');
-                }}
-                className={`p-1 px-2.5 rounded-md transition-all btn-spring flex items-center justify-center gap-1.5 ${
-                  !splitView 
-                    ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold border border-black dark:border-zinc-200 shadow-sm' 
-                    : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white border border-transparent'
-                }`}
-                title="Unified Inline View"
-              >
-                <Rows size={13} />
-                <span className="text-[10px] font-bold font-mono">Unified</span>
-              </button>
-            </div>
+          {/* Layout Split / Unified Segmented Control */}
+          <div className="flex items-center bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-lg p-0.5 h-8 shadow-2xs">
+            <button 
+              onClick={() => {
+                setSplitView(true);
+                localStorage.setItem('align-diff-split', 'true');
+              }}
+              className={`h-full px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
+                splitView 
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }`}
+              title="Side-by-side Split View"
+            >
+              <Columns size={12} />
+              <span>Split</span>
+            </button>
+            <button 
+              onClick={() => {
+                setSplitView(false);
+                localStorage.setItem('align-diff-split', 'false');
+              }}
+              className={`h-full px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
+                !splitView 
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }`}
+              title="Unified Inline View"
+            >
+              <Rows size={12} />
+              <span>Unified</span>
+            </button>
           </div>
 
-          {/* Quick Toggles: Whitespace, Case & Wrap */}
-          <div className="flex items-center gap-3 pt-2 md:pt-4">
-            <label className="flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-              <input 
-                type="checkbox" 
-                checked={ignoreWhitespace} 
-                onChange={(e) => setIgnoreWhitespace(e.target.checked)}
-                className="rounded border-zinc-300 text-[#ff6b00] accent-[#ff6b00] cursor-pointer"
-              />
-              <span className="flex items-center gap-1">
-                <EyeOff size={12} className="text-zinc-400" />
-                Ignore WS
-              </span>
-            </label>
+          {/* Options Popover */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'options' ? null : 'options')}
+              className={`btn-secondary h-8 px-2.5 text-xs ${openMenu === 'options' ? 'border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/[0.06]' : ''}`}
+              title="Diff & Editor Options"
+            >
+              <SlidersHorizontal size={12} className="text-zinc-500" />
+              <span>Options</span>
+              {activeOptionCount > 0 && (
+                <span className="text-[10px] font-mono px-1.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
+                  {activeOptionCount}
+                </span>
+              )}
+              <ChevronDown size={11} className="text-zinc-400" />
+            </button>
 
-            <label className="flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-              <input 
-                type="checkbox" 
-                checked={ignoreCase} 
-                onChange={(e) => setIgnoreCase(e.target.checked)}
-                className="rounded border-zinc-300 text-[#ff6b00] accent-[#ff6b00] cursor-pointer"
-              />
-              <span className="flex items-center gap-1">
-                <Type size={12} className="text-zinc-400" />
-                Ignore Case
-              </span>
-            </label>
-
-            <label className="flex items-center gap-1.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-              <input 
-                type="checkbox" 
-                checked={wordWrap} 
-                onChange={(e) => setWordWrap(e.target.checked)}
-                className="rounded border-zinc-300 text-[#ff6b00] accent-[#ff6b00] cursor-pointer"
-              />
-              <span className="flex items-center gap-1">
-                <WrapText size={12} className="text-zinc-400" />
-                Wrap
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {/* Toolbar Utility Actions */}
-        <div className="flex items-center gap-2 flex-wrap">
-          
-          {/* Primary Feature: Inspect Changes Button */}
-          <button
-            onClick={() => setIsInspectorOpen(true)}
-            className="btn-primary py-1.5 px-3 btn-spring flex items-center gap-1.5 animate-pulse-glow"
-            title="Open Detailed What Changed Inspector"
-          >
-            <Sparkles size={13} />
-            <span className="text-xs font-extrabold">What Changed ({hunks.length})</span>
-          </button>
-
-          <button 
-            onClick={handleShareLink} 
-            className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-            title="Create shareable compressed URL link"
-          >
-            <Share2 size={13} className="text-[#ff6b00]" />
-            <span className="text-xs hidden sm:inline">Share</span>
-          </button>
-
-          <button 
-            onClick={handleCopyMarkdown} 
-            className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-            title="Copy GitHub Markdown PR notes"
-          >
-            <Copy size={13} />
-            <span className="text-xs hidden sm:inline">Copy PR</span>
-          </button>
-
-          <button 
-            onClick={handleExportHtml} 
-            className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-            title="Download interactive standalone HTML diff report"
-          >
-            <FileCode2 size={13} className="text-[#ff6b00]" />
-            <span className="text-xs hidden md:inline">HTML Report</span>
-          </button>
-
-          <button 
-            onClick={handleDownloadPatch} 
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
-            title="Download unified .patch file"
-          >
-            <Download size={13} />
-          </button>
-
-          <button onClick={handleSwap} className="btn-secondary py-1.5 px-2.5 btn-spring" title="Swap Panels">
-            <ArrowLeftRight size={13} />
-          </button>
-          
-          <button onClick={handleClear} className="btn-secondary py-1.5 px-2.5 btn-spring text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50/20" title="Clear All">
-            <Trash2 size={13} />
-          </button>
-        </div>
-      </div>
-
-      {/* Diff Metrics HUD (Heads-Up Display) with Diff Navigator */}
-      <div className="card p-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0 bg-zinc-50/70 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 transition-all duration-300">
-        <div className="flex items-center gap-4 flex-wrap">
-          
-          {/* Similarity & Animated Status Bar */}
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase font-bold text-zinc-400">Similarity:</span>
-            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
-              <span className="font-extrabold text-[#ff6b00]">{stats.similarity}%</span>
-              <div className="w-16 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full transition-all duration-500 ease-out ${stats.similarity === 100 ? 'bg-green-500' : 'bg-[#ff6b00]'}`}
-                  style={{ width: `${stats.similarity}%` }}
-                />
+            {openMenu === 'options' && (
+              <div className="absolute left-0 top-full mt-1.5 w-60 bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-xl p-1.5 z-50 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => setIgnoreWhitespace(!ignoreWhitespace)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><EyeOff size={13} className="text-zinc-400" /> Ignore Whitespace</span>
+                  <span className={`w-2 h-2 rounded-full ${ignoreWhitespace ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIgnoreCase(!ignoreCase)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><Type size={13} className="text-zinc-400" /> Ignore Case</span>
+                  <span className={`w-2 h-2 rounded-full ${ignoreCase ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWordWrap(!wordWrap)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><WrapText size={13} className="text-zinc-400" /> Word Wrap</span>
+                  <span className={`w-2 h-2 rounded-full ${wordWrap ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { handleNormalizeJson(); setOpenMenu(null); }}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><ArrowDownAZ size={13} className="text-[#ff6b00]" /> Sort JSON Keys</span>
+                  <span className="text-[10px] font-mono text-zinc-400">Semantic</span>
+                </button>
+                <div className="my-1 border-t border-zinc-100 dark:border-white/[0.06]" />
+                <button
+                  type="button"
+                  onClick={() => { setOpenMenu(null); setIsShieldModalOpen(true); }}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><Shield size={13} className="text-[#ff6b00]" /> Secret Shield</span>
+                  <span className="text-[10px] font-mono text-zinc-400">
+                    {protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
+                  </span>
+                </button>
               </div>
-            </div>
-          </div>
-
-          <div className="h-4 w-[1px] bg-zinc-300 dark:bg-zinc-700 hidden sm:block" />
-
-          {/* Additions & Deletions Counter */}
-          <div className="flex items-center gap-2.5 font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
-              +{stats.additions} lines
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-              -{stats.deletions} lines
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              ~{stats.modifiedCount} modified
-            </span>
-            <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-normal hidden lg:inline">
-              ({stats.originalLines} orig / {stats.modifiedLines} mod)
-            </span>
+            )}
           </div>
         </div>
 
-        {/* Diff Navigation Controls (Prev/Next Diff) & Match Status */}
-        <div className="flex items-center gap-3">
-          
-          {/* Secret Shield Status Pill */}
-          <button
-            onClick={() => setIsShieldModalOpen(true)}
-            className={`btn-spring flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-mono font-bold border transition-all ${
-              protectedSecrets.length > 0
-                ? 'bg-orange-500/10 text-[#ff6b00] border-orange-500/40 shadow-xs animate-pulse'
-                : 'bg-white dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-700 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-            title="Secret Shield: Protects credentials, tokens & API keys on paste"
-          >
-            <Shield size={12} className={protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400'} />
-            <span className="hidden sm:inline">Shield</span>
-            <span className="text-[10px] px-1 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300">
-              {protectedSecrets.length > 0 ? `${protectedSecrets.length} Masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
-            </span>
-          </button>
-
-          {/* Difference Navigator */}
-          <div className="flex items-center bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-0.5 shadow-2xs">
+        {/* Right Cluster: Diff Navigator, Merge, Share, Export Menu, Swap/Clear, Primary CTA */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Compact Hunk Navigator + Quick Merge */}
+          <div className="hidden sm:flex items-center bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-lg p-0.5 h-8 shadow-2xs">
+            <button
+              onClick={() => handleMergeActiveHunk('mod-to-orig')}
+              disabled={hunks.length === 0}
+              className="h-full px-1.5 text-zinc-500 hover:text-[#ff6b00] disabled:opacity-30 cursor-pointer"
+              title="Accept Modified change into Original (←)"
+            >
+              <ArrowLeftToLine size={12} />
+            </button>
+            <div className="h-3.5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
             <button
               onClick={handlePrevDiff}
               disabled={hunks.length === 0}
-              className="p-1 px-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Previous Difference (Shift + F7)"
             >
               <ChevronLeft size={13} />
             </button>
-
-            <span className="text-[11px] font-mono font-bold px-2 text-zinc-600 dark:text-zinc-400">
-              {hunks.length > 0 ? `${activeHunkIndex + 1} of ${hunks.length}` : '0 Diffs'}
+            <span className="text-[11px] font-mono font-medium px-1.5 text-zinc-600 dark:text-zinc-300">
+              {hunks.length > 0 ? `${Math.min(activeHunkIndex + 1, hunks.length)}/${hunks.length}` : '0/0'}
             </span>
-
             <button
               onClick={handleNextDiff}
               disabled={hunks.length === 0}
-              className="p-1 px-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Next Difference (F7)"
             >
               <ChevronRight size={13} />
             </button>
+            <div className="h-3.5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
+            <button
+              onClick={() => handleMergeActiveHunk('orig-to-mod')}
+              disabled={hunks.length === 0}
+              className="h-full px-1.5 text-zinc-500 hover:text-[#ff6b00] disabled:opacity-30 cursor-pointer"
+              title="Apply Original change into Modified (→)"
+            >
+              <ArrowRightToLine size={12} />
+            </button>
           </div>
 
-          {/* Match status indicator */}
-          <div className="flex items-center gap-1.5">
-            {isIdentical ? (
-              <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 font-bold text-[11px]">
-                <Check size={12} />
-                Files Identical
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[#ff6b00] font-bold text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse" />
-                {hunks.length} Differences
-              </span>
+          {language === 'json' && (
+            <button
+              onClick={handleNormalizeJson}
+              className="btn-secondary h-8 px-2.5 text-xs"
+              title="Sort JSON keys alphabetically & format both panels"
+            >
+              <ArrowDownAZ size={13} className="text-[#ff6b00]" />
+              <span className="hidden md:inline">Sort JSON</span>
+            </button>
+          )}
+
+          <button 
+            onClick={handleShareLink} 
+            className="btn-ghost h-8 px-2.5 text-xs"
+            title="Copy shareable compressed URL link"
+          >
+            <Share2 size={13} />
+            <span className="hidden md:inline">Share</span>
+          </button>
+
+          {/* Export Popover */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'export' ? null : 'export')}
+              className={`btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
+              title="Export Diff"
+            >
+              <Download size={13} />
+              <span className="hidden sm:inline">Export</span>
+              <ChevronDown size={11} className="text-zinc-400" />
+            </button>
+
+            {openMenu === 'export' && (
+              <div className="absolute right-0 top-full mt-1.5 w-48 bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-xl p-1.5 z-50 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => { handleCopyMarkdown(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <Copy size={13} className="text-zinc-400" />
+                  <span>Copy PR Notes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { handleExportHtml(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <FileCode2 size={13} className="text-[#ff6b00]" />
+                  <span>HTML Diff Report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { handleDownloadPatch(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <Download size={13} className="text-zinc-400" />
+                  <span>Download .patch</span>
+                </button>
+              </div>
             )}
           </div>
+
+          <button
+            onClick={handleSwap}
+            className="btn-ghost h-8 w-8 p-0"
+            title="Swap Panels"
+          >
+            <ArrowLeftRight size={13} />
+          </button>
+          
+          <button
+            onClick={handleClear}
+            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
+            title="Clear All"
+          >
+            <Trash2 size={13} />
+          </button>
+
+          <button
+            onClick={() => setIsInspectorOpen(true)}
+            className="btn-primary h-8 px-3 text-xs ml-0.5"
+            title="Open Detailed What Changed Inspector"
+          >
+            <Sparkles size={13} />
+            <span>Inspect ({hunks.length})</span>
+          </button>
         </div>
       </div>
 
       {/* Mobile Workspace Mode vs Desktop Monaco Mode */}
       {isMobile ? (
         <div className="flex flex-col flex-1 min-h-0 gap-2">
-          {/* Mobile Tab Segmented Switcher */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 shrink-0 select-none">
+          <div className="flex items-center bg-zinc-100 dark:bg-white/[0.05] p-1 rounded-xl border border-zinc-200 dark:border-white/[0.08] shrink-0 select-none">
             <button
               onClick={() => setMobileTab('original')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'original' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <FileText size={13} />
@@ -903,10 +979,10 @@ export default function CodeDiff() {
             </button>
             <button
               onClick={() => setMobileTab('modified')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'modified' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <FileText size={13} />
@@ -914,10 +990,10 @@ export default function CodeDiff() {
             </button>
             <button
               onClick={() => setMobileTab('diff')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'diff' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-[#ff6b00] text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <ArrowLeftRight size={13} />
@@ -925,7 +1001,6 @@ export default function CodeDiff() {
             </button>
           </div>
 
-          {/* Active Mobile Panel: View & Edit Files Easily on Touch Screens */}
           {mobileTab === 'original' && (
             <MobileCodeEditor
               title="Original Code"
@@ -977,25 +1052,20 @@ export default function CodeDiff() {
           )}
         </div>
       ) : (
-        /* Desktop Monaco Diff Workspace */
-        <>
-          {/* Editor Panels Info & Action Buttons */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 shrink-0">
-            {/* Original Code Header */}
-            <div className="card p-2 px-4 flex items-center justify-between dark-terminal-header border-b-0 rounded-b-none">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <FileText size={15} className="text-zinc-400" />
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Original Code</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="btn-terminal cursor-pointer btn-spring">
-                  <Upload size={12} className="mr-1" />
-                  Upload
+        /* Desktop Unified Monaco Diff Card */
+        <div className="card dark-editor-card flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+          {/* Integrated Editor Header + Quiet Inline Metrics */}
+          <div className="h-9 px-3.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
+            {/* Left: Original actions */}
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                <FileText size={13} className="text-zinc-400" />
+                Original
+              </span>
+              <div className="flex items-center gap-0.5 ml-1">
+                <label className="btn-terminal cursor-pointer">
+                  <Upload size={11} />
+                  <span>Upload</span>
                   <input 
                     type="file" 
                     onChange={(e) => handleFileUpload(e, 'original')}
@@ -1005,29 +1075,52 @@ export default function CodeDiff() {
                 </label>
                 <button 
                   onClick={() => copyToClipboard(originalCode, setCopiedOriginal, 'Original code copied')} 
-                  className="btn-terminal btn-spring"
+                  className="btn-terminal"
                 >
-                  {copiedOriginal ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
-                  <span className="ml-1">{copiedOriginal ? 'Copied' : 'Copy'}</span>
+                  {copiedOriginal ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <span>{copiedOriginal ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             </div>
 
-            {/* Modified Code Header */}
-            <div className="card p-2 px-4 flex items-center justify-between dark-terminal-header border-b-0 rounded-b-none">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <FileText size={15} className="text-zinc-400" />
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Modified Code</span>
+            {/* Center: Quiet Diff Telemetry */}
+            <div className="flex items-center gap-2.5 text-[11px]">
+              <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                <strong className="text-zinc-800 dark:text-zinc-200">{stats.similarity}%</strong> match
+              </span>
+              <span className="text-zinc-300 dark:text-zinc-700">•</span>
+              <div className="flex items-center gap-1.5 font-mono font-medium">
+                <span className="text-emerald-600 dark:text-emerald-400">+{stats.additions}</span>
+                <span className="text-rose-600 dark:text-rose-400">-{stats.deletions}</span>
+                <span className="text-amber-600 dark:text-amber-400">~{stats.modifiedCount}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <label className="btn-terminal cursor-pointer btn-spring">
-                  <Upload size={12} className="mr-1" />
-                  Upload
+              <span className="text-zinc-300 dark:text-zinc-700 hidden lg:inline">•</span>
+              <button
+                onClick={() => setIsShieldModalOpen(true)}
+                className={`hidden lg:inline-flex items-center gap-1 font-medium cursor-pointer transition-colors ${
+                  protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
+                }`}
+                title="Secret Shield settings"
+              >
+                <Shield size={11} />
+                <span>{protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'Shield ON' : 'Shield OFF')}</span>
+              </button>
+              <span className="text-zinc-300 dark:text-zinc-700 hidden xl:inline">•</span>
+              <span className="hidden xl:inline-flex items-center gap-1 text-zinc-500">
+                {isIdentical ? (
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Identical</span>
+                ) : (
+                  <span>{hunks.length} {hunks.length === 1 ? 'change' : 'changes'}</span>
+                )}
+              </span>
+            </div>
+
+            {/* Right: Modified actions */}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-0.5 mr-1">
+                <label className="btn-terminal cursor-pointer">
+                  <Upload size={11} />
+                  <span>Upload</span>
                   <input 
                     type="file" 
                     onChange={(e) => handleFileUpload(e, 'modified')}
@@ -1037,17 +1130,44 @@ export default function CodeDiff() {
                 </label>
                 <button 
                   onClick={() => copyToClipboard(modifiedCode, setCopiedModified, 'Modified code copied')} 
-                  className="btn-terminal btn-spring"
+                  className="btn-terminal"
                 >
-                  {copiedModified ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
-                  <span className="ml-1">{copiedModified ? 'Copied' : 'Copy'}</span>
+                  {copiedModified ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <span>{copiedModified ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                <FileText size={13} className="text-[#ff6b00]" />
+                Modified
+              </span>
             </div>
           </div>
 
-          {/* Editor Container */}
-          <div className="card dark-editor-card flex-1 min-h-0 border-t-0 rounded-t-none relative">
+          {/* DiffEditor Viewport with Drag-and-Drop File Loading */}
+          <div
+            className="flex-1 min-h-0 relative"
+            onDragOver={handleEditorDragOver}
+            onDragLeave={() => setDragTarget(null)}
+            onDrop={handleEditorDrop}
+          >
+            {dragTarget && (
+              <div className="absolute inset-0 z-40 pointer-events-none grid grid-cols-2 bg-white/60 dark:bg-black/50 backdrop-blur-[2px]">
+                <div className={`m-3 rounded-xl border-2 border-dashed flex items-center justify-center text-xs font-medium transition-colors ${
+                  dragTarget === 'original'
+                    ? 'border-[#ff6b00] bg-[#ff6b00]/10 text-[#ff6b00]'
+                    : 'border-zinc-300 dark:border-zinc-700 text-zinc-400'
+                }`}>
+                  Drop file into Original
+                </div>
+                <div className={`m-3 rounded-xl border-2 border-dashed flex items-center justify-center text-xs font-medium transition-colors ${
+                  dragTarget === 'modified'
+                    ? 'border-[#ff6b00] bg-[#ff6b00]/10 text-[#ff6b00]'
+                    : 'border-zinc-300 dark:border-zinc-700 text-zinc-400'
+                }`}>
+                  Drop file into Modified
+                </div>
+              </div>
+            )}
             <DiffEditor
               height="100%"
               language={language}
@@ -1062,18 +1182,18 @@ export default function CodeDiff() {
                 renderSideBySide: splitView,
                 minimap: { enabled: !isMobile },
                 scrollBeyondLastLine: false,
-                fontSize: 12,
-                lineHeight: 18,
+                fontSize: 12.5,
+                lineHeight: 19,
                 fontFamily: "'JetBrains Mono', monospace",
                 automaticLayout: true,
                 ignoreTrimWhitespace: ignoreWhitespace,
                 diffWordWrap: wordWrap ? 'on' : 'off',
                 wordWrap: wordWrap ? 'on' : 'off',
-                padding: { top: 8, bottom: 8 }
+                padding: { top: 10, bottom: 10 }
               }}
             />
           </div>
-        </>
+        </div>
       )}
     </div>
   );

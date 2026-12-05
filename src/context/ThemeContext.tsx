@@ -12,12 +12,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('kollidr-theme');
+    const saved = localStorage.getItem('align-studio-theme');
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
-    // Default to dark mode for developer tooling
-    return 'dark';
+    // Default to Premium White light mode
+    return 'light';
   });
 
   useEffect(() => {
@@ -38,10 +38,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-    body.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
-    body.style.color = theme === 'dark' ? '#f4f4f5' : '#18181b';
+    body.style.backgroundColor = theme === 'dark' ? '#09090b' : '#f8fafc';
+    body.style.color = theme === 'dark' ? '#f4f4f5' : '#0f172a';
 
-    localStorage.setItem('kollidr-theme', theme);
+    localStorage.setItem('align-studio-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

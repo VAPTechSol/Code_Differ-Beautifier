@@ -10,10 +10,12 @@ import {
   Sparkles, 
   EyeOff,
   Sliders,
+  SlidersHorizontal,
   Share2,
   Download,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   FileCode2,
   Shield,
   Columns,
@@ -90,6 +92,18 @@ export default function SqlCompare() {
     return val ? parseInt(val) : 50;
   });
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'options' | 'export' | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Sync settings back to localStorage
   useEffect(() => {
@@ -462,8 +476,10 @@ export default function SqlCompare() {
 
   const isIdentical = displayOriginal.trim() === displayModified.trim();
 
+  const activeOptionCount = (stripComments ? 1 : 0) + (ignoreWhitespace ? 1 : 0);
+
   return (
-    <div className="animate-fade-in flex flex-col gap-3.5 flex-1 min-h-0 relative">
+    <div className="animate-fade-in flex flex-col gap-2.5 flex-1 min-h-0 relative">
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
       <ChangeInspector
@@ -484,386 +500,324 @@ export default function SqlCompare() {
         autoMaskEnabled={autoMaskSecrets}
         onToggleAutoMask={handleToggleAutoMask}
       />
-      {/* SQL Compare Settings Toolbar */}
-      <div className="card flex flex-col overflow-hidden border-2 border-zinc-200 dark:border-zinc-800 shrink-0">
-        <div className="p-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-zinc-200 dark:border-zinc-800">
-          <div className="flex flex-wrap items-center gap-6">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">SQL Dialect</span>
-              <select 
-                value={dialect} 
-                onChange={(e) => setDialect(e.target.value as any)}
-                className="py-1 px-3 pr-8"
-              >
-                {SQL_DIALECTS.map(d => (
-                  <option key={d.value} value={d.value}>{d.label}</option>
-                ))}
-              </select>
-            </div>
 
-            {/* Layout Split / Unified Toggle */}
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Layout</span>
-              <div className="flex bg-zinc-100/80 dark:bg-zinc-800/80 border-2 border-zinc-200 dark:border-zinc-700 rounded-lg p-0.5">
-                <button 
-                  onClick={() => {
-                    setSplitView(true);
-                    localStorage.setItem('kollidr-sql-split', 'true');
-                  }}
-                  className={`p-1 px-2.5 rounded-md transition-all btn-spring flex items-center justify-center gap-1.5 ${
-                    splitView 
-                      ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold border border-black dark:border-zinc-200 shadow-sm' 
-                      : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white border border-transparent'
-                  }`}
-                  title="Side-by-side Split View"
-                >
-                  <Columns size={13} />
-                  <span className="text-[10px] font-bold font-mono">Split</span>
-                </button>
-                <button 
-                  onClick={() => {
-                    setSplitView(false);
-                    localStorage.setItem('kollidr-sql-split', 'false');
-                  }}
-                  className={`p-1 px-2.5 rounded-md transition-all btn-spring flex items-center justify-center gap-1.5 ${
-                    !splitView 
-                      ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold border border-black dark:border-zinc-200 shadow-sm' 
-                      : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white border border-transparent'
-                  }`}
-                  title="Unified Inline View"
-                >
-                  <Rows size={13} />
-                  <span className="text-[10px] font-bold font-mono">Unified</span>
-                </button>
-              </div>
-            </div>
+      {/* Single-Row Clean Workspace Header */}
+      <div ref={menuContainerRef} className="flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-30">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <select 
+            value={dialect} 
+            onChange={(e) => setDialect(e.target.value as any)}
+            className="h-8 py-1 px-2.5 pr-7 text-xs font-medium shadow-2xs"
+            title="SQL Dialect"
+          >
+            {SQL_DIALECTS.map(d => (
+              <option key={d.value} value={d.value}>{d.label}</option>
+            ))}
+          </select>
 
-            {/* Core Rules Checkboxes */}
-            <div className="flex items-center gap-5 pt-2 md:pt-0">
-              <label className="flex items-center gap-2.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-                <input 
-                  type="checkbox" 
-                  checked={stripComments}
-                  onChange={(e) => setStripComments(e.target.checked)}
-                  className="rounded-md border-2 border-zinc-300 text-[#ff6b00] focus:ring-[#ff6b00] h-4.5 w-4.5 accent-[#ff6b00] cursor-pointer"
-                />
-                <span className="flex items-center gap-1">
-                  <EyeOff size={13} className="text-zinc-400" />
-                  Strip Comments
-                </span>
-              </label>
-
-              <label className="flex items-center gap-2.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-                <input 
-                  type="checkbox" 
-                  checked={ignoreWhitespace}
-                  onChange={(e) => setIgnoreWhitespace(e.target.checked)}
-                  className="rounded-md border-2 border-zinc-300 text-[#ff6b00] focus:ring-[#ff6b00] h-4.5 w-4.5 accent-[#ff6b00] cursor-pointer"
-                />
-                <span>Ignore Whitespace</span>
-              </label>
-            </div>
-
-            {/* Advanced Toggle */}
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Preferences</span>
-              <button 
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                className={`btn-secondary py-1.5 px-3 flex items-center gap-2 btn-spring ${showAdvanced ? 'border-zinc-950 dark:border-zinc-600 bg-zinc-950 dark:bg-zinc-800 text-white font-bold shadow-sm' : ''}`}
-              >
-                <Sliders size={13} />
-                <span>Formatter Settings {showAdvanced ? '▲' : '▼'}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              onClick={() => setIsInspectorOpen(true)}
-              className="btn-primary py-1.5 px-3 btn-spring flex items-center gap-1.5 animate-pulse-glow"
-              title="Inspect What Changed in SQL"
-            >
-              <Sparkles size={13} />
-              <span className="text-xs font-extrabold">What Changed ({hunks.length})</span>
-            </button>
-
+          <div className="flex items-center bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-lg p-0.5 h-8 shadow-2xs">
             <button 
-              onClick={formatInputsInPlace} 
-              className="btn-secondary py-1.5 px-3 btn-spring text-xs flex items-center gap-1.5"
-              title="Auto-format and clean original inputs"
-            >
-              <Sparkles size={13} className="text-[#ff6b00]" />
-              <span>Format & Align</span>
-            </button>
-
-            <button 
-              onClick={handleShareLink} 
-              className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-              title="Create shareable compressed URL link"
-            >
-              <Share2 size={13} className="text-[#ff6b00]" />
-              <span className="text-xs hidden sm:inline">Share</span>
-            </button>
-
-            <button 
-              onClick={handleCopyMarkdown} 
-              className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-              title="Copy GitHub Markdown diff for PRs"
-            >
-              <Copy size={13} />
-              <span className="text-xs hidden sm:inline">Copy PR</span>
-            </button>
-
-            <button 
-              onClick={handleExportHtml} 
-              className="btn-secondary py-1.5 px-2.5 btn-spring flex items-center gap-1.5"
-              title="Download standalone interactive HTML SQL diff report"
-            >
-              <FileCode2 size={13} className="text-[#ff6b00]" />
-              <span className="text-xs hidden md:inline">HTML Report</span>
-            </button>
-
-            <button 
-              onClick={handleDownloadPatch} 
-              className="btn-secondary py-1.5 px-2.5 btn-spring"
-              title="Download unified .patch file"
-            >
-              <Download size={13} />
-            </button>
-            
-            <button onClick={handleSwap} className="btn-secondary py-1.5 px-2.5 btn-spring" title="Swap Panels">
-              <ArrowLeftRight size={13} />
-            </button>
-            
-            <button onClick={handleClear} className="btn-secondary py-1.5 px-2.5 btn-spring text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50/20" title="Clear All">
-              <Trash2 size={13} />
-            </button>
-          </div>
-        </div>
-
-        {/* Diff Metrics HUD (Heads-Up Display) */}
-        <div className="p-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0 bg-zinc-50/70 dark:bg-zinc-900/60 border-t border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center gap-4 flex-wrap">
-            {/* Similarity & Status Badge */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold text-zinc-400">Query Similarity:</span>
-              <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
-                <span className="font-extrabold text-[#ff6b00]">{diffStats.similarity}%</span>
-                <div className="w-16 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full transition-all duration-500 ease-out ${diffStats.similarity === 100 ? 'bg-green-500' : 'bg-[#ff6b00]'}`}
-                    style={{ width: `${diffStats.similarity}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="h-4 w-[1px] bg-zinc-300 dark:bg-zinc-700 hidden sm:block" />
-
-            {/* Additions & Deletions Counter */}
-            <div className="flex items-center gap-3 font-bold">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20">
-                +{diffStats.additions} lines
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-                -{diffStats.deletions} lines
-              </span>
-              <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-normal hidden md:inline">
-                ({diffStats.originalLines} orig / {diffStats.modifiedLines} mod)
-              </span>
-            </div>
-          </div>
-
-          {/* Navigator & Match status */}
-          <div className="flex items-center gap-3">
-            {/* Secret Shield Status Pill */}
-            <button
-              onClick={() => setIsShieldModalOpen(true)}
-              className={`btn-spring flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-mono font-bold border transition-all ${
-                protectedSecrets.length > 0
-                  ? 'bg-orange-500/10 text-[#ff6b00] border-orange-500/40 shadow-xs animate-pulse'
-                  : 'bg-white dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-700 hover:text-zinc-900 dark:hover:text-white'
+              onClick={() => {
+                setSplitView(true);
+                localStorage.setItem('kollidr-sql-split', 'true');
+              }}
+              className={`h-full px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
+                splitView 
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="Secret Shield: Protects credentials, tokens & connection strings on paste"
+              title="Side-by-side Split View"
             >
-              <Shield size={12} className={protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400'} />
-              <span className="hidden sm:inline">Shield</span>
-              <span className="text-[10px] px-1 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300">
-                {protectedSecrets.length > 0 ? `${protectedSecrets.length} Masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
-              </span>
+              <Columns size={12} />
+              <span>Split</span>
             </button>
+            <button 
+              onClick={() => {
+                setSplitView(false);
+                localStorage.setItem('kollidr-sql-split', 'false');
+              }}
+              className={`h-full px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
+                !splitView 
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }`}
+              title="Unified Inline View"
+            >
+              <Rows size={12} />
+              <span>Unified</span>
+            </button>
+          </div>
 
-            <div className="flex items-center bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-0.5 shadow-2xs">
-              <button
-                onClick={handlePrevDiff}
-                disabled={hunks.length === 0}
-                className="p-1 px-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                title="Previous Difference (Shift + F7)"
-              >
-                <ChevronLeft size={13} />
-              </button>
-
-              <span className="text-[11px] font-mono font-bold px-2 text-zinc-600 dark:text-zinc-400">
-                {hunks.length > 0 ? `${activeHunkIndex + 1} of ${hunks.length}` : '0 Diffs'}
-              </span>
-
-              <button
-                onClick={handleNextDiff}
-                disabled={hunks.length === 0}
-                className="p-1 px-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                title="Next Difference (F7)"
-              >
-                <ChevronRight size={13} />
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              {isIdentical ? (
-                <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 font-bold text-[11px]">
-                  <Sparkles size={12} />
-                  Queries Identical
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-[#ff6b00] font-bold text-[11px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse" />
-                  {hunks.length} Differences
+          {/* Options Popover */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'options' ? null : 'options')}
+              className={`btn-secondary h-8 px-2.5 text-xs ${openMenu === 'options' ? 'border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/[0.06]' : ''}`}
+            >
+              <SlidersHorizontal size={12} className="text-zinc-500" />
+              <span>Options</span>
+              {activeOptionCount > 0 && (
+                <span className="text-[10px] font-mono px-1.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
+                  {activeOptionCount}
                 </span>
               )}
-            </div>
+              <ChevronDown size={11} className="text-zinc-400" />
+            </button>
+
+            {openMenu === 'options' && (
+              <div className="absolute left-0 top-full mt-1.5 w-60 bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-xl p-1.5 z-50 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => setStripComments(!stripComments)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><EyeOff size={13} className="text-zinc-400" /> Strip Comments</span>
+                  <span className={`w-2 h-2 rounded-full ${stripComments ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIgnoreWhitespace(!ignoreWhitespace)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><Columns size={13} className="text-zinc-400" /> Ignore Whitespace</span>
+                  <span className={`w-2 h-2 rounded-full ${ignoreWhitespace ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
+                </button>
+                <div className="my-1 border-t border-zinc-100 dark:border-white/[0.06]" />
+                <button
+                  type="button"
+                  onClick={() => { setOpenMenu(null); setIsShieldModalOpen(true); }}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2"><Shield size={13} className="text-[#ff6b00]" /> Secret Shield</span>
+                  <span className="text-[10px] font-mono text-zinc-400">
+                    {protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
+
+          <button 
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className={`btn-secondary h-8 px-2.5 text-xs ${showAdvanced ? 'bg-zinc-900 dark:bg-zinc-800 text-white border-transparent' : ''}`}
+          >
+            <Sliders size={12} />
+            <span>Format Rules</span>
+          </button>
         </div>
 
-        {/* Collapsible Advanced Settings Panel */}
-        {showAdvanced && (
-          <div className="p-5 bg-zinc-50 dark:bg-zinc-900 border-t-2 border-zinc-200 dark:border-zinc-800 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in text-sm dot-pattern">
-            {/* Casing Rules */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">SQL Casing</span>
-              
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Keywords:</label>
-                <select 
-                  value={keywordCase} 
-                  onChange={(e) => setKeywordCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
-                >
-                  <option value="upper">UPPERCASE</option>
-                  <option value="lower">lowercase</option>
-                  <option value="preserve">Preserve</option>
-                </select>
-              </div>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="hidden sm:flex items-center bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-lg p-0.5 h-8 shadow-2xs">
+            <button
+              onClick={handlePrevDiff}
+              disabled={hunks.length === 0}
+              className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
+              title="Previous Difference (Shift + F7)"
+            >
+              <ChevronLeft size={13} />
+            </button>
+            <span className="text-[11px] font-mono font-medium px-1.5 text-zinc-600 dark:text-zinc-300">
+              {hunks.length > 0 ? `${activeHunkIndex + 1}/${hunks.length}` : '0/0'}
+            </span>
+            <button
+              onClick={handleNextDiff}
+              disabled={hunks.length === 0}
+              className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
+              title="Next Difference (F7)"
+            >
+              <ChevronRight size={13} />
+            </button>
+          </div>
 
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Functions:</label>
-                <select 
-                  value={functionCase} 
-                  onChange={(e) => setFunctionCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
-                >
-                  <option value="upper">UPPERCASE</option>
-                  <option value="lower">lowercase</option>
-                  <option value="preserve">Preserve</option>
-                </select>
-              </div>
+          <button 
+            onClick={formatInputsInPlace} 
+            className="btn-secondary h-8 px-2.5 text-xs"
+            title="Auto-format and clean original inputs"
+          >
+            <Sparkles size={12} className="text-[#ff6b00]" />
+            <span>Format</span>
+          </button>
 
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Data Types:</label>
-                <select 
-                  value={dataTypeCase} 
-                  onChange={(e) => setDataTypeCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
+          <button 
+            onClick={handleShareLink} 
+            className="btn-ghost h-8 px-2.5 text-xs"
+            title="Create shareable compressed URL link"
+          >
+            <Share2 size={13} />
+            <span className="hidden md:inline">Share</span>
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'export' ? null : 'export')}
+              className={`btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
+            >
+              <Download size={13} />
+              <span className="hidden sm:inline">Export</span>
+              <ChevronDown size={11} className="text-zinc-400" />
+            </button>
+
+            {openMenu === 'export' && (
+              <div className="absolute right-0 top-full mt-1.5 w-48 bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-xl p-1.5 z-50 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => { handleCopyMarkdown(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <option value="upper">UPPERCASE</option>
-                  <option value="lower">lowercase</option>
-                  <option value="preserve">Preserve</option>
-                </select>
+                  <Copy size={13} className="text-zinc-400" />
+                  <span>Copy PR Notes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { handleExportHtml(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <FileCode2 size={13} className="text-[#ff6b00]" />
+                  <span>HTML SQL Report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { handleDownloadPatch(); setOpenMenu(null); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                >
+                  <Download size={13} className="text-zinc-400" />
+                  <span>Download .patch</span>
+                </button>
               </div>
+            )}
+          </div>
+
+          <button
+            onClick={handleSwap}
+            className="btn-ghost h-8 w-8 p-0"
+            title="Swap Panels"
+          >
+            <ArrowLeftRight size={13} />
+          </button>
+          
+          <button
+            onClick={handleClear}
+            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
+            title="Clear All"
+          >
+            <Trash2 size={13} />
+          </button>
+
+          <button
+            onClick={() => setIsInspectorOpen(true)}
+            className="btn-primary h-8 px-3 text-xs ml-0.5"
+            title="Inspect What Changed in SQL"
+          >
+            <Sparkles size={13} />
+            <span>Inspect ({hunks.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible SQL Formatter Settings Drawer */}
+      {showAdvanced && (
+        <div className="card p-4 bg-white dark:bg-[#111216] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-fade-in text-xs shrink-0">
+          <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+            <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">SQL Casing</span>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-zinc-600 dark:text-zinc-300 font-medium">Keywords</label>
+              <select value={keywordCase} onChange={(e) => setKeywordCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
+                <option value="upper">UPPERCASE</option>
+                <option value="lower">lowercase</option>
+                <option value="preserve">Preserve</option>
+              </select>
             </div>
-
-            {/* Layout Rules */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">Operators Placement</span>
-              <div className="flex flex-col gap-2">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Boolean break:</label>
-                <select 
-                  value={logicalOperatorNewline} 
-                  onChange={(e) => setLogicalOperatorNewline(e.target.value as any)}
-                  className="py-1 px-2 text-xs w-full"
-                >
-                  <option value="before">Before Operator (AND/OR start)</option>
-                  <option value="after">After Operator (AND/OR end)</option>
-                </select>
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-zinc-600 dark:text-zinc-300 font-medium">Functions</label>
+              <select value={functionCase} onChange={(e) => setFunctionCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
+                <option value="upper">UPPERCASE</option>
+                <option value="lower">lowercase</option>
+                <option value="preserve">Preserve</option>
+              </select>
             </div>
-
-            {/* List Formatting */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">SQL Width Rules</span>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-4">
-                  <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Wrap Threshold:</label>
-                  <span className="text-xs font-mono font-extrabold text-[#ff6b00]">{expressionWidth} chars</span>
-                </div>
-                <input 
-                  type="range" 
-                  min="20" 
-                  max="120" 
-                  step="5"
-                  value={expressionWidth} 
-                  onChange={(e) => setExpressionWidth(parseInt(e.target.value))}
-                  className="w-full accent-[#ff6b00] h-2 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer border border-zinc-300 dark:border-zinc-600"
-                />
-                <span className="text-[10px] text-zinc-400 font-mono">Controls parentheses list breaking.</span>
-              </div>
-            </div>
-
-            {/* Redgate Presets Info */}
-            <div className="card p-4 bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 flex flex-col gap-2 border-dashed">
-              <span className="font-extrabold text-[10px] text-zinc-700 dark:text-zinc-300 font-mono uppercase tracking-widest flex items-center gap-1">
-                <Sparkles size={12} className="text-[#ff6b00]" />
-                Redgate Prompt Style
-              </span>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal font-mono">
-                Aligns columns, normalizes JOIN conditions, and applies case regulations to standard dialect systems.
-              </p>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-zinc-600 dark:text-zinc-300 font-medium">Data Types</label>
+              <select value={dataTypeCase} onChange={(e) => setDataTypeCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
+                <option value="upper">UPPERCASE</option>
+                <option value="lower">lowercase</option>
+                <option value="preserve">Preserve</option>
+              </select>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+            <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">Operators Placement</span>
+            <label className="text-zinc-600 dark:text-zinc-300 font-medium">Boolean break</label>
+            <select value={logicalOperatorNewline} onChange={(e) => setLogicalOperatorNewline(e.target.value as any)} className="py-1 px-2.5 text-xs w-full">
+              <option value="before">Before Operator (AND/OR start)</option>
+              <option value="after">After Operator (AND/OR end)</option>
+            </select>
+          </div>
+
+          <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+            <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">Width Rules</span>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-zinc-600 dark:text-zinc-300 font-medium">Wrap Threshold</label>
+              <span className="font-mono font-semibold text-[#ff6b00]">{expressionWidth} chars</span>
+            </div>
+            <input 
+              type="range" 
+              min="20" 
+              max="120" 
+              step="5"
+              value={expressionWidth} 
+              onChange={(e) => setExpressionWidth(parseInt(e.target.value))}
+              className="w-full accent-[#ff6b00] h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer"
+            />
+            <span className="text-[11px] text-zinc-400">Controls parentheses list breaking.</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-zinc-50/50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] flex flex-col gap-1.5">
+            <span className="font-semibold text-[11px] text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+              <Sparkles size={12} className="text-[#ff6b00]" />
+              Redgate Normalization
+            </span>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Aligns columns, normalizes JOIN conditions, and applies consistent dialect casing.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Workspace Mode vs Desktop Monaco Mode */}
       {isMobile ? (
         <div className="flex flex-col flex-1 min-h-0 gap-2">
-          {/* Mobile Tab Segmented Switcher */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 shrink-0 select-none">
+          <div className="flex items-center bg-zinc-100 dark:bg-white/[0.05] p-1 rounded-xl border border-zinc-200 dark:border-white/[0.08] shrink-0 select-none">
             <button
               onClick={() => setMobileTab('original')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'original' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <Database size={13} />
-              <span>Original SQL</span>
+              <span>Original</span>
             </button>
             <button
               onClick={() => setMobileTab('modified')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'modified' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <Database size={13} />
-              <span>Modified SQL</span>
+              <span>Modified</span>
             </button>
             <button
               onClick={() => setMobileTab('diff')}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
                 mobileTab === 'diff' 
-                  ? 'bg-[#ff6b00] text-white shadow-xs' 
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-[#ff6b00] text-white shadow-2xs' 
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               <ArrowLeftRight size={13} />
@@ -871,7 +825,6 @@ export default function SqlCompare() {
             </button>
           </div>
 
-          {/* Active Mobile Panel */}
           {mobileTab === 'original' && (
             <MobileCodeEditor
               title="Original SQL"
@@ -921,53 +874,68 @@ export default function SqlCompare() {
           )}
         </div>
       ) : (
-        /* Desktop Monaco Diff Workspace */
-        <>
-          {/* SQL Headers */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 shrink-0">
-            {/* Original SQL Card */}
-            <div className="card p-2 px-4 flex items-center justify-between dark-terminal-header border-b-0 rounded-b-none">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <Database size={15} className="text-[#ff6b00]" />
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Original SQL Query</span>
-              </div>
+        /* Desktop Unified Monaco SQL Diff Card */
+        <div className="card dark-editor-card flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+          <div className="h-9 px-3.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                <Database size={13} className="text-zinc-400" />
+                Original SQL
+              </span>
               <button 
                 onClick={() => copyToClipboard(displayOriginal, setCopiedOriginal)} 
-                className="btn-terminal btn-spring"
+                className="btn-terminal"
               >
-                {copiedOriginal ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
-                <span className="ml-1">{copiedOriginal ? 'Copied' : 'Copy'}</span>
+                {copiedOriginal ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                <span>{copiedOriginal ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
 
-            {/* Modified SQL Card */}
-            <div className="card p-2 px-4 flex items-center justify-between dark-terminal-header border-b-0 rounded-b-none">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <Database size={15} className="text-[#ff6b00]" />
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Modified SQL Query</span>
+            <div className="flex items-center gap-2.5 text-[11px]">
+              <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                <strong className="text-zinc-800 dark:text-zinc-200">{diffStats.similarity}%</strong> match
+              </span>
+              <span className="text-zinc-300 dark:text-zinc-700">•</span>
+              <div className="flex items-center gap-1.5 font-mono font-medium">
+                <span className="text-emerald-600 dark:text-emerald-400">+{diffStats.additions}</span>
+                <span className="text-rose-600 dark:text-rose-400">-{diffStats.deletions}</span>
               </div>
+              <span className="text-zinc-300 dark:text-zinc-700 hidden lg:inline">•</span>
+              <button
+                onClick={() => setIsShieldModalOpen(true)}
+                className={`hidden lg:inline-flex items-center gap-1 font-medium cursor-pointer transition-colors ${
+                  protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
+                }`}
+              >
+                <Shield size={11} />
+                <span>{protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'Shield ON' : 'Shield OFF')}</span>
+              </button>
+              <span className="text-zinc-300 dark:text-zinc-700 hidden xl:inline">•</span>
+              <span className="hidden xl:inline-flex items-center gap-1 text-zinc-500">
+                {isIdentical ? (
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Identical</span>
+                ) : (
+                  <span>{hunks.length} {hunks.length === 1 ? 'change' : 'changes'}</span>
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
               <button 
                 onClick={() => copyToClipboard(displayModified, setCopiedModified)} 
-                className="btn-terminal btn-spring"
+                className="btn-terminal"
               >
-                {copiedModified ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
-                <span className="ml-1">{copiedModified ? 'Copied' : 'Copy'}</span>
+                {copiedModified ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                <span>{copiedModified ? 'Copied' : 'Copy'}</span>
               </button>
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                <Database size={13} className="text-[#ff6b00]" />
+                Modified SQL
+              </span>
             </div>
           </div>
 
-          {/* Editor Container */}
-          <div className="card dark-editor-card flex-1 min-h-0 border-t-0 rounded-t-none relative">
+          <div className="flex-1 min-h-0 relative">
             <DiffEditor
               height="100%"
               language="sql"
@@ -982,8 +950,8 @@ export default function SqlCompare() {
                 renderSideBySide: splitView,
                 minimap: { enabled: !isMobile },
                 scrollBeyondLastLine: false,
-                fontSize: 12,
-                lineHeight: 18,
+                fontSize: 12.5,
+                lineHeight: 19,
                 fontFamily: "'JetBrains Mono', monospace",
                 automaticLayout: true,
                 ignoreTrimWhitespace: ignoreWhitespace,
@@ -993,11 +961,11 @@ export default function SqlCompare() {
                 },
                 diffWordWrap: 'on',
                 wordWrap: 'on',
-                padding: { top: 8, bottom: 8 }
+                padding: { top: 10, bottom: 10 }
               }}
             />
           </div>
-        </>
+        </div>
       )}
     </div>
   );

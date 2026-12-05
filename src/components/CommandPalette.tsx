@@ -19,7 +19,10 @@ import {
   ListOrdered,
   FileArchive,
   Lightbulb,
-  X
+  X,
+  Fingerprint,
+  Clock,
+  CalendarClock
 } from 'lucide-react';
 
 export interface CommandItem {
@@ -185,6 +188,45 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
       keywords: ['gzip', 'gunzip', 'compress', 'decompress', 'encrypt', 'decrypt', 'deflate', 'archive', 'zip']
+    },
+    {
+      id: 'tool-uuid',
+      title: 'UUID & Token Generator',
+      subtitle: 'Generate bulk UUID v4, sortable ULIDs, and 128-bit Hex tokens',
+      category: 'Dev Toolbox',
+      icon: Fingerprint,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('uuid');
+        onClose();
+      },
+      keywords: ['uuid', 'guid', 'ulid', 'id', 'token', 'random', 'generate']
+    },
+    {
+      id: 'tool-timestamp',
+      title: 'Unix Timestamp Converter',
+      subtitle: 'Convert epoch seconds/ms to ISO 8601, UTC, and local time',
+      category: 'Dev Toolbox',
+      icon: Clock,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('timestamp');
+        onClose();
+      },
+      keywords: ['timestamp', 'epoch', 'unix', 'date', 'time', 'iso']
+    },
+    {
+      id: 'tool-cron',
+      title: 'Cron Expression Parser',
+      subtitle: 'Explain 5-field cron schedules and preview next 5 runs',
+      category: 'Dev Toolbox',
+      icon: CalendarClock,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('cron');
+        onClose();
+      },
+      keywords: ['cron', 'schedule', 'crontab', 'timer', 'interval']
     },
     {
       id: 'tool-json',
@@ -354,17 +396,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/50 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-2xl bg-white dark:bg-zinc-900 border-2 border-black dark:border-zinc-700 rounded-2xl shadow-[6px_6px_0px_0px_#000000] dark:shadow-[6px_6px_0px_0px_#ff6b00] overflow-hidden flex flex-col max-h-[75vh]"
+        className="w-full max-w-xl bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[72vh] animate-slide-up"
         onClick={e => e.stopPropagation()}
         onKeyDown={handleKeyDownList}
       >
         {/* Search Header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80">
-          <Search size={18} className="text-[#ff6b00] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-200 dark:border-white/[0.08]">
+          <Search size={16} className="text-[#ff6b00] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -373,11 +415,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a command or search tools (e.g. Compare, Regex, JWT, Dark)..."
-            className="flex-1 bg-transparent border-none outline-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 font-mono text-xs sm:text-sm font-semibold"
+            placeholder="Search tools, utilities, or commands..."
+            className="flex-1 bg-transparent border-none outline-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-sm"
           />
           <div className="flex items-center gap-1.5 shrink-0">
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded text-zinc-600 dark:text-zinc-400">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 rounded text-zinc-500 dark:text-zinc-400">
               ESC
             </kbd>
             <button
@@ -393,11 +435,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         {/* Command list */}
         <div 
           ref={listRef}
-          className="flex-1 overflow-y-auto p-2 divide-y divide-zinc-100 dark:divide-zinc-800/40"
+          className="flex-1 overflow-y-auto p-1.5 space-y-0.5"
         >
           {filteredItems.length === 0 ? (
-            <div className="py-12 text-center text-zinc-400 font-mono text-xs">
-              No matching commands or tools found for "{query}".
+            <div className="py-12 text-center text-zinc-400 text-xs">
+              No matching commands or tools found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             filteredItems.map((item, index) => {
@@ -408,28 +450,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   key={item.id}
                   onClick={item.action}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all duration-100 ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition-colors ${
                     isSelected 
-                      ? 'bg-[#ff6b00] text-white shadow-sm' 
-                      : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
+                      ? 'bg-[#ff6b00]/12 text-zinc-900 dark:text-white' 
+                      : 'hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] text-zinc-700 dark:text-zinc-300'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`p-2 rounded-lg border ${
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                       isSelected 
-                        ? 'bg-black/20 border-black/30 text-white' 
-                        : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-[#ff6b00]'
+                        ? 'bg-[#ff6b00] border-transparent text-white' 
+                        : 'bg-zinc-100 dark:bg-white/[0.05] border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400'
                     }`}>
-                      <Icon size={16} />
+                      <Icon size={15} />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-mono text-xs font-bold truncate">
+                      <span className={`text-xs truncate ${isSelected ? 'font-semibold' : 'font-medium'}`}>
                         {item.title}
                       </span>
                       {item.subtitle && (
-                        <span className={`text-[11px] truncate ${
-                          isSelected ? 'text-orange-100' : 'text-zinc-400 dark:text-zinc-500'
-                        }`}>
+                        <span className="text-[11px] truncate text-zinc-400 dark:text-zinc-500">
                           {item.subtitle}
                         </span>
                       )}
@@ -437,15 +477,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 ml-3">
-                    <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded border ${
+                    <span className={`text-[10px] px-2 py-0.5 rounded-md border ${
                       isSelected 
-                        ? 'border-white/30 bg-white/20 text-white' 
-                        : 'border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                        ? 'border-[#ff6b00]/30 bg-[#ff6b00]/10 text-[#ff6b00] font-medium' 
+                        : 'border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-white/[0.03] text-zinc-400'
                     }`}>
                       {item.category}
                     </span>
                     {isSelected && (
-                      <kbd className="hidden sm:inline-block text-[10px] font-mono px-1 bg-black/20 rounded">
+                      <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-zinc-300 rounded">
                         ↵
                       </kbd>
                     )}
@@ -457,12 +497,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="p-2.5 px-4 bg-zinc-50 dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+        <div className="px-4 py-2 bg-zinc-50/80 dark:bg-white/[0.02] border-t border-zinc-200 dark:border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
           <div className="flex items-center gap-3">
-            <span><kbd className="px-1 bg-zinc-200 dark:bg-zinc-800 rounded">↑</kbd> <kbd className="px-1 bg-zinc-200 dark:bg-zinc-800 rounded">↓</kbd> to navigate</span>
-            <span><kbd className="px-1 bg-zinc-200 dark:bg-zinc-800 rounded">↵</kbd> to select</span>
+            <span><kbd className="px-1 font-mono bg-zinc-200/70 dark:bg-white/10 rounded">↑↓</kbd> navigate</span>
+            <span><kbd className="px-1 font-mono bg-zinc-200/70 dark:bg-white/10 rounded">↵</kbd> select</span>
           </div>
-          <span className="text-[#ff6b00] font-bold">Align Precision Navigator</span>
+          <span className="text-[#ff6b00] font-medium">Align Studio</span>
         </div>
       </div>
     </div>

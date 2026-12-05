@@ -46,12 +46,12 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: () =>
 
   return (
     <div 
-      className={`pointer-events-auto card p-3 px-4 bg-white dark:bg-zinc-900 border-2 ${borderColors[toast.type || 'info']} shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00] rounded-xl flex items-start gap-3 relative overflow-hidden animate-slide-up group`}
+      className={`pointer-events-auto p-3 px-4 bg-white dark:bg-[#111216] border ${borderColors[toast.type || 'info']} shadow-xl rounded-xl flex items-start gap-3 relative overflow-hidden animate-slide-up`}
     >
       {icons[toast.type || 'info']}
 
-      <div className="flex-1 min-w-0 font-mono text-xs">
-        <h4 className="font-extrabold text-zinc-900 dark:text-white leading-tight">
+      <div className="flex-1 min-w-0 text-xs">
+        <h4 className="font-semibold text-zinc-900 dark:text-white leading-tight">
           {toast.title}
         </h4>
         {toast.message && (
@@ -63,7 +63,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: () =>
 
       <button
         onClick={onDismiss}
-        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-0.5 rounded transition-colors"
+        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-0.5 rounded transition-colors cursor-pointer"
       >
         <X size={13} />
       </button>

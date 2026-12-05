@@ -16,7 +16,7 @@ export default defineConfig({
         short_name: 'Align Studio',
         description: 'Precision Code Comparison, SQL Formatting, Beautifier & Offline Developer Toolbox',
         theme_color: '#ff6b00',
-        background_color: '#09090b',
+        background_color: '#ffffff',
         display: 'standalone',
         orientation: 'any',
         scope: '/',

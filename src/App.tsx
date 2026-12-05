@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
-import { 
-  GitCompare, 
-  Database, 
-  Sparkles, 
+import {
+  GitCompare,
+  Database,
+  Sparkles,
   Wrench,
   Smile,
-  Sun, 
-  Moon, 
-  ChevronLeft, 
-  ChevronRight,
+  Sun,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   BookOpen,
   Search,
   Command,
@@ -16,75 +16,90 @@ import {
   Menu,
   X,
   Download,
-  MoreHorizontal
+  MoreHorizontal,
+  ShieldCheck,
+  Eye,
+  ChevronDown
 } from 'lucide-react';
 import CodeDiff from './components/CodeDiff';
 import SqlCompare from './components/SqlCompare';
 import Beautifier from './components/Beautifier';
 import MarkdownStudio from './components/MarkdownStudio';
-import DevToolbox, { type ToolCategory } from './components/DevToolbox';
+import DevToolbox from './components/DevToolbox';
+import { TOOLBOX_ITEMS, type ToolCategory } from './constants/toolboxItems';
 import DestressZone from './components/DestressZone';
 import FeatureRequest from './components/FeatureRequest';
 import CommandPalette from './components/CommandPalette';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { useVisitorCount } from './hooks/useVisitorCount';
 import { useTheme } from './context/ThemeContext';
 import './App.css';
 import { VERSION } from './version';
 
 type Tab = 'diff' | 'sql-compare' | 'beautifier' | 'markdown' | 'toolbox' | 'destress' | 'feature-request';
 
-const FUN_STATES = [
-  "Precision Engine Active",
-  "Brackets Aligned",
-  "Polishing AST Nodes",
-  "Diff Matrix Synced",
-  "Compiling Zero Bugs",
-  "Caffeine Infused",
-  "Quantum Beautified"
-];
+function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const dim = size === 'sm' ? 'w-7 h-7 rounded-lg' : 'w-8 h-8 rounded-xl';
+  const iconDim = size === 'sm' ? 'w-4 h-4' : 'w-4.5 h-4.5';
+  return (
+    <div
+      className={`${dim} relative bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 dark:border-white/15 flex items-center justify-center shrink-0 shadow-xs overflow-hidden group-hover:border-[#ff6b00]/60 transition-colors`}
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-[#ff6b00]/20 via-transparent to-transparent opacity-80" />
+      <svg
+        className={`relative z-10 ${iconDim} text-white`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <line x1="12" y1="3" x2="12" y2="21" stroke="#ff6b00" strokeWidth="2" strokeDasharray="2 2" />
+        <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" strokeWidth="2.2" />
+        <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="currentColor" strokeWidth="2.2" />
+        <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="12" cy="12" r="2" fill="#ff6b00" stroke="white" strokeWidth="1" />
+      </svg>
+    </div>
+  );
+}
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('diff');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [utilitiesExpanded, setUtilitiesExpanded] = useState(true);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [toolboxInitialTool, setToolboxInitialTool] = useState<ToolCategory>('json');
   const { theme, toggleTheme } = useTheme();
-  const [funStatus, setFunStatus] = useState(FUN_STATES[0]);
   const { isInstallable, canPromptDirectly, isInstalled, isIOS, installApp } = usePWAInstall();
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setFunStatus(prev => {
-        const idx = FUN_STATES.indexOf(prev);
-        return FUN_STATES[(idx + 1) % FUN_STATES.length];
-      });
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  const visitorCount = useVisitorCount();
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Palette
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setIsCommandPaletteOpen(prev => !prev);
+        setIsCommandPaletteOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  const navigationItems = [
-    { id: 'diff' as Tab, label: 'Code Compare', icon: GitCompare, description: 'Diff side-by-side or inline code changes' },
-    { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Compare SQL queries with formatting options' },
-    { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkles, description: 'Format and beautify JS, TS, HTML, CSS, JSON & SQL' },
-    { id: 'markdown' as Tab, label: 'Markdown Studio 📝', icon: BookOpen, description: 'Live dual-pane GitHub markdown authoring & HTML export' },
-    { id: 'toolbox' as Tab, label: 'Dev Toolbox 🧰', icon: Wrench, description: 'Gzip Encrypt, Regex Lab, Text Tools, JSON, Base64 & JWT' },
-    { id: 'destress' as Tab, label: 'Destress Zone 🎈', icon: Smile, description: 'Play stress-relieving mini-games and support the team' },
-    { id: 'feature-request' as Tab, label: 'Feature Request 💡', icon: Lightbulb, description: 'Request new features or submit suggestions to info@vaptechsol.com' }
+  const primaryNavItems = [
+    { id: 'diff' as Tab, label: 'Code Compare', icon: GitCompare, description: 'Side-by-side & inline code diffs' },
+    { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Dialect-aware SQL query diffs' },
+    { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkles, description: 'Format JS, TS, HTML, CSS, JSON & SQL' },
+    { id: 'markdown' as Tab, label: 'Markdown Studio', icon: BookOpen, description: 'Dual-pane markdown editor & export' }
+  ];
+
+  const secondaryNavItems = [
+    { id: 'destress' as Tab, label: 'Destress Zone', icon: Smile, description: 'Mini-games & quick developer break' },
+    { id: 'feature-request' as Tab, label: 'Feature Request', icon: Lightbulb, description: 'Share ideas with VAPTechSol' }
   ];
 
   const handleNavigateToolbox = (toolId: string) => {
@@ -96,9 +111,14 @@ function App() {
     setIsMobileMenuOpen(false);
   };
 
+  const handleToolboxSelect = (toolId: ToolCategory) => {
+    setToolboxInitialTool(toolId);
+    setActiveTab('toolbox');
+    setIsMobileMenuOpen(false);
+  };
+
   return (
-    <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans">
-      
+    <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)] font-sans">
       {/* Command Palette Modal */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
@@ -118,55 +138,38 @@ function App() {
         isIOS={isIOS}
       />
 
-      {/* Mobile Top Header (Visible only on < md screens) */}
-      <header className="md:hidden pt-safe flex items-center justify-between px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 shrink-0 z-30 select-none">
-        <div 
-          className="flex items-center gap-2 cursor-pointer"
+      {/* Mobile Top Header (< md) */}
+      <header className="md:hidden pt-safe flex items-center justify-between px-3.5 py-2.5 bg-white/95 dark:bg-[#111216]/95 backdrop-blur-md border-b border-zinc-200 dark:border-white/[0.08] shrink-0 z-30 select-none">
+        <div
+          className="flex items-center gap-2.5 cursor-pointer group"
           onClick={() => handleTabSelect('diff')}
         >
-          <div className="relative p-1.5 bg-zinc-950 dark:bg-zinc-800 rounded-lg text-white shadow-[2px_2px_0px_0px_#000000] dark:shadow-[2px_2px_0px_0px_#ff6b00] flex items-center justify-center border-2 border-black dark:border-zinc-700">
-            <svg 
-              className="w-4.5 h-4.5 text-white" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2.5" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" strokeWidth="2" strokeDasharray="2 2" />
-              <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" strokeWidth="2.5" />
-              <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="currentColor" strokeWidth="2.5" />
-              <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="currentColor" strokeWidth="2.5" />
-              <circle cx="12" cy="12" r="2" fill="#ff6b00" stroke="white" strokeWidth="1" />
-            </svg>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="font-extrabold text-sm tracking-tight text-zinc-950 dark:text-white leading-none">
+          <BrandMark size="sm" />
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none">
               Align
             </span>
-            <span className="text-[9px] font-extrabold text-[#ff6b00] font-mono px-1 py-0.2 rounded bg-orange-500/10 border border-orange-500/20 leading-none">
+            <span className="text-[10px] font-semibold text-[#ff6b00] px-1.5 py-0.5 rounded-full bg-[#ff6b00]/10 border border-[#ff6b00]/20 leading-none">
               Studio
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {/* PWA Install Button in Header */}
+        <div className="flex items-center gap-1">
           {isInstallable && !isInstalled && (
             <button
               onClick={() => setIsInstallModalOpen(true)}
-              className="btn-primary py-1 px-2.5 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1 shadow-xs animate-pulse"
+              className="btn-primary py-1 px-2.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 mr-1"
               title="Install Align Studio App"
             >
-              <Download size={13} />
+              <Download size={12} />
               <span>Install</span>
             </button>
           )}
 
           <button
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="p-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
             title="Search Tools (Cmd+K)"
           >
             <Search size={16} />
@@ -174,71 +177,75 @@ function App() {
 
           <button
             onClick={toggleTheme}
-            className="p-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
             title="Toggle theme"
           >
-            {theme === 'dark' ? <Sun size={16} className="text-amber-500" /> : <Moon size={16} className="text-[#ff6b00]" />}
+            {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-zinc-700" />}
           </button>
 
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
             title="Open Menu"
             aria-label="Toggle navigation drawer"
           >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </header>
 
-      {/* Mobile Drawer Slide-Over Menu Backdrop */}
+      {/* Mobile Drawer Backdrop */}
       {isMobileMenuOpen && (
-        <div 
-          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs animate-fade-in"
+        <div
+          className="md:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs animate-fade-in"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Drawer Panel */}
-      <aside className={`md:hidden fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-zinc-50 dark:bg-zinc-900 border-l-2 border-zinc-200 dark:border-zinc-800 z-50 flex flex-col justify-between pt-safe pb-safe shadow-2xl transition-transform duration-300 ease-in-out select-none ${
-        isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-      }`}>
-        <div className="p-4 border-b-2 border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+      <aside
+        className={`md:hidden fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-white dark:bg-[#111216] border-l border-zinc-200 dark:border-white/[0.08] z-50 flex flex-col justify-between pt-safe pb-safe shadow-2xl transition-transform duration-250 ease-out select-none ${
+          isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        <div className="px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-extrabold text-sm tracking-tight text-zinc-950 dark:text-white">
-              Navigation Menu
+            <span className="font-semibold text-sm text-zinc-900 dark:text-white">
+              Workspace
             </span>
-            <span className="text-[10px] font-mono text-[#ff6b00] font-bold">
+            <span className="text-[10px] font-mono text-zinc-400 bg-zinc-100 dark:bg-white/[0.06] px-1.5 py-0.5 rounded">
               v{VERSION}
             </span>
           </div>
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg"
+            className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
-        {/* Mobile Navigation List */}
-        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1.5">
-          {navigationItems.map((item) => {
+        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
+          <span className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Studio
+          </span>
+          {primaryNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => handleTabSelect(item.id)}
-                className={`flex items-center gap-3 p-2.5 rounded-xl text-left transition-all btn-spring ${
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-all ${
                   isActive
-                    ? 'bg-[#ff6b00] text-white font-bold border-2 border-black dark:border-zinc-800 shadow-[2px_2px_0px_0px_#000000]'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+                    ? 'bg-[#ff6b00]/10 text-[#ff6b00] border border-[#ff6b00]/25 font-semibold'
+                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.05] border border-transparent'
                 }`}
               >
-                <Icon size={18} className={isActive ? 'text-white' : 'text-[#ff6b00]'} />
-                <div>
-                  <span className="text-xs font-mono font-bold block">{item.label}</span>
-                  <span className={`text-[10px] block line-clamp-1 ${isActive ? 'text-orange-100' : 'text-zinc-400'}`}>
+                <Icon size={16} className={isActive ? 'text-[#ff6b00]' : 'text-zinc-400 dark:text-zinc-500'} />
+                <div className="min-w-0">
+                  <span className="text-[13px] font-medium block truncate">{item.label}</span>
+                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 block truncate">
                     {item.description}
                   </span>
                 </div>
@@ -246,197 +253,337 @@ function App() {
             );
           })}
 
-          {/* Install PWA Option in Mobile Drawer */}
+          <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Dev Utilities ({TOOLBOX_ITEMS.length})
+          </span>
+          <div className="grid grid-cols-2 gap-1.5 px-1">
+            {TOOLBOX_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = activeTab === 'toolbox' && toolboxInitialTool === item.id;
+              const isLastOdd = idx === TOOLBOX_ITEMS.length - 1 && TOOLBOX_ITEMS.length % 2 === 1;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleToolboxSelect(item.id)}
+                  className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-all ${
+                    isLastOdd ? 'col-span-2' : ''
+                  } ${
+                    isActive
+                      ? 'bg-[#ff6b00]/10 text-[#ff6b00] border border-[#ff6b00]/25 font-semibold'
+                      : 'text-zinc-700 dark:text-zinc-300 bg-zinc-50/70 dark:bg-white/[0.03] hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/70 dark:border-white/[0.06]'
+                  }`}
+                >
+                  <Icon size={14} className={isActive ? 'text-[#ff6b00] shrink-0' : 'text-zinc-400 dark:text-zinc-500 shrink-0'} />
+                  <span className="text-[12px] font-medium truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            More
+          </span>
+          {secondaryNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleTabSelect(item.id)}
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-all ${
+                  isActive
+                    ? 'bg-[#ff6b00]/10 text-[#ff6b00] border border-[#ff6b00]/25 font-semibold'
+                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.05] border border-transparent'
+                }`}
+              >
+                <Icon size={16} className={isActive ? 'text-[#ff6b00]' : 'text-zinc-400 dark:text-zinc-500'} />
+                <div className="min-w-0">
+                  <span className="text-[13px] font-medium block truncate">{item.label}</span>
+                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 block truncate">
+                    {item.description}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+
           {isInstallable && !isInstalled && (
             <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsInstallModalOpen(true);
               }}
-              className="mt-2 flex items-center gap-3 p-2.5 rounded-xl bg-orange-500/10 border-2 border-dashed border-[#ff6b00]/60 text-[#ff6b00] font-bold text-left btn-spring"
+              className="mt-2 flex items-center gap-3 p-3 rounded-xl bg-[#ff6b00]/8 border border-[#ff6b00]/25 text-[#ff6b00] text-left hover:bg-[#ff6b00]/12 transition-colors"
             >
-              <Download size={18} />
+              <Download size={17} />
               <div>
-                <span className="text-xs font-mono block">Install App (PWA)</span>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
-                  Add to home screen for offline access
+                <span className="text-[13px] font-semibold block">Install App (PWA)</span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
+                  Offline access on your home screen
                 </span>
               </div>
             </button>
           )}
         </div>
 
-        {/* Mobile Drawer Footer */}
-        <div className="p-3 border-t-2 border-zinc-200 dark:border-zinc-800 bg-zinc-100/50 dark:bg-zinc-950/40 flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 px-2 py-1">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff6b00]"></span>
+        <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col gap-2 text-[11px] text-zinc-400">
+          <div className="flex items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck size={13} className="text-emerald-500" />
+              <span>100% Client-Side</span>
             </span>
-            <span className="truncate">Status: <strong className="text-[#ff6b00]">{funStatus}</strong></span>
+            {visitorCount !== null && (
+              <>
+                <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <Eye size={12} className="text-[#ff6b00]" />
+                  <span>{visitorCount.toLocaleString()} visits</span>
+                </span>
+              </>
+            )}
           </div>
-
-          <div className="text-[10px] text-zinc-400 font-mono text-center">
-            Made with ❤️ by <a href="https://www.vaptechsol.com" target="_blank" rel="noopener noreferrer" className="text-[#ff6b00] underline font-bold">VAPTechSol</a>
+          <div className="text-center">
+            Made with ❤️ by{' '}
+            <a
+              href="https://www.vaptechsol.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#ff6b00] hover:underline font-medium"
+            >
+              VAPTechSol
+            </a>
           </div>
         </div>
       </aside>
 
-      {/* Premium Collapsible Left Sidebar (Desktop Only >= md) */}
-      <aside className={`hidden md:flex relative z-20 h-full bg-zinc-50 dark:bg-zinc-900 border-r-2 border-zinc-200 dark:border-zinc-800 flex-col justify-between transition-all duration-300 ease-in-out select-none ${sidebarCollapsed ? 'w-18' : 'w-64'}`}>
-        
+      {/* Desktop Left Sidebar (>= md) */}
+      <aside
+        className={`hidden md:flex relative z-20 h-full bg-[var(--bg-sidebar)] border-r border-zinc-200/80 dark:border-white/[0.08] flex-col justify-between transition-all duration-200 ease-out select-none shrink-0 ${
+          sidebarCollapsed ? 'w-[60px]' : 'w-64'
+        }`}
+      >
         {/* Brand Header */}
-        <div className="p-4 flex items-center justify-between border-b-2 border-zinc-200 dark:border-zinc-800 h-16 shrink-0 overflow-hidden">
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('diff')}>
-            {/* Align Studio Precision Logo */}
-            <div className="relative p-2 bg-zinc-950 dark:bg-zinc-800 rounded-xl text-white shadow-[2px_2px_0px_0px_#000000] dark:shadow-[2px_2px_0px_0px_#ff6b00] flex items-center justify-center overflow-hidden border-2 border-black dark:border-zinc-700 transition-transform duration-300 group-hover:scale-105">
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <svg 
-                className="relative z-10 w-5.5 h-5.5 text-white" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="currentColor" 
-                strokeWidth="2.5" 
-                strokeLinecap="round" 
-                strokeLinejoin="round"
-              >
-                {/* Central vertical precision guide */}
-                <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" strokeWidth="2" strokeDasharray="2 2" />
-                {/* Horizontal alignment laser beam */}
-                <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" strokeWidth="2.5" />
-                {/* Left Alignment Bracket */}
-                <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="currentColor" strokeWidth="2.5" />
-                {/* Right Alignment Bracket */}
-                <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="currentColor" strokeWidth="2.5" />
-                {/* Precision center target core */}
-                <circle cx="12" cy="12" r="2" fill="#ff6b00" stroke="white" strokeWidth="1" />
-              </svg>
-            </div>
+        <div className={`h-14 flex items-center border-b border-zinc-200/80 dark:border-white/[0.07] shrink-0 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
+          <div
+            className="flex items-center gap-2.5 cursor-pointer group min-w-0"
+            onClick={() => setActiveTab('diff')}
+          >
+            <BrandMark />
             {!sidebarCollapsed && (
-              <div className="animate-fade-in">
+              <div className="min-w-0 animate-fade-in">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-base tracking-tight text-zinc-950 dark:text-white block leading-none transition-colors duration-300 group-hover:text-[#ff6b00]">
+                  <span className="font-bold text-[15px] tracking-tight text-zinc-900 dark:text-white leading-none group-hover:text-[#ff6b00] transition-colors">
                     Align
                   </span>
-                  <span className="text-[10px] font-extrabold text-[#ff6b00] font-mono px-1 py-0.2 rounded bg-orange-500/10 border border-orange-500/20 leading-none">
+                  <span className="text-[10px] font-semibold text-[#ff6b00] px-1.5 py-0.5 rounded-full bg-[#ff6b00]/10 border border-[#ff6b00]/20 leading-none">
                     Studio
                   </span>
                 </div>
-                <span className="text-[8px] text-zinc-400 dark:text-zinc-500 font-bold tracking-widest uppercase mt-1 block">
-                  Precision Code Suite
+                <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium block mt-0.5 truncate">
+                  Developer Suite
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        {/* Quick Search / Command Palette Pill */}
-        <div className="px-3 pt-3">
+        {/* Command Palette Quick Search */}
+        <div className="px-2.5 pt-3 pb-1">
           <button
             onClick={() => setIsCommandPaletteOpen(true)}
-            className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-mono font-bold bg-white dark:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 hover:border-[#ff6b00] dark:hover:border-[#ff6b00] text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-all btn-spring shadow-xs ${
-              sidebarCollapsed ? 'justify-center px-0' : 'px-3'
+            className={`w-full flex items-center justify-between h-8 rounded-lg text-xs bg-white dark:bg-white/[0.04] border border-zinc-200/90 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.16] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-all cursor-pointer shadow-2xs ${
+              sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
             }`}
-            title="Search tools or commands (Ctrl + K)"
+            title="Quick Search & Commands (Ctrl + K)"
           >
             <div className="flex items-center gap-2">
-              <Search size={14} className="text-[#ff6b00]" />
-              {!sidebarCollapsed && <span>Search Tools...</span>}
+              <Search size={13} className="text-zinc-400 shrink-0" />
+              {!sidebarCollapsed && <span>Search...</span>}
             </div>
             {!sidebarCollapsed && (
-              <kbd className="text-[9px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-400">
+              <kbd className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-400">
                 ⌘K
               </kbd>
             )}
           </button>
         </div>
 
-        {/* Navigation stack */}
-        <nav className="flex-1 p-3 flex flex-col gap-2 overflow-y-auto min-h-0 mt-1">
-          {navigationItems.map((item) => {
+        {/* Navigation Groups */}
+        <nav className="flex-1 px-2.5 py-2 flex flex-col gap-0.5 overflow-y-auto min-h-0">
+          {!sidebarCollapsed && (
+            <span className="px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              Tools
+            </span>
+          )}
+          {primaryNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-3 p-2.5 rounded-xl transition-all duration-150 btn-spring group relative ${
+                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
                   isActive
-                    ? 'bg-[#ff6b00] text-white font-bold border-2 border-black dark:border-zinc-800 shadow-[2px_2px_0px_0px_#000000] dark:shadow-[2px_2px_0px_0px_#ff6b00]'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800 border-2 border-transparent'
-                } ${sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'}`}
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
+                } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
                 title={sidebarCollapsed ? item.label : undefined}
               >
-                <Icon size={16} className={isActive ? 'text-white' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-[#ff6b00]'} />
+                <Icon
+                  size={15}
+                  className={
+                    isActive
+                      ? 'text-[#ff6b00] shrink-0'
+                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                  }
+                />
                 {!sidebarCollapsed && (
-                  <div className="text-left animate-fade-in">
-                    <span className="text-xs font-mono font-bold leading-none block">{item.label}</span>
-                  </div>
+                  <span className="text-[13px] truncate">{item.label}</span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
+
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setUtilitiesExpanded(!utilitiesExpanded)}
+              className="w-full flex items-center justify-between px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
+            >
+              <span>Dev Utilities ({TOOLBOX_ITEMS.length})</span>
+              <ChevronDown
+                size={12}
+                className={`transition-transform duration-150 ${utilitiesExpanded ? 'rotate-0' : '-rotate-90'}`}
+              />
+            </button>
+          )}
+          {(sidebarCollapsed || utilitiesExpanded) && (
+            <div className={sidebarCollapsed ? 'flex flex-col gap-0.5' : 'grid grid-cols-2 gap-1'}>
+              {TOOLBOX_ITEMS.map((item, idx) => {
+                const Icon = item.icon;
+                const isActive = activeTab === 'toolbox' && toolboxInitialTool === item.id;
+                const isLastOdd = !sidebarCollapsed && idx === TOOLBOX_ITEMS.length - 1 && TOOLBOX_ITEMS.length % 2 === 1;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleToolboxSelect(item.id)}
+                    className={`relative flex items-center gap-1.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+                      isLastOdd ? 'col-span-2' : ''
+                    } ${
+                      isActive
+                        ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
+                    } ${sidebarCollapsed ? 'h-8 justify-center px-0' : 'h-7.5 px-2'}`}
+                    title={sidebarCollapsed ? item.label : item.description}
+                  >
+                    <Icon
+                      size={13}
+                      className={
+                        isActive
+                          ? 'text-[#ff6b00] shrink-0'
+                          : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                      }
+                    />
+                    {!sidebarCollapsed && (
+                      <span className="text-[11.5px] truncate">{item.label}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
+
+          {!sidebarCollapsed && (
+            <span className="px-2.5 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              More
+            </span>
+          )}
+          {secondaryNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
+                  isActive
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
+                } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
+                title={sidebarCollapsed ? item.label : undefined}
+              >
+                <Icon
+                  size={15}
+                  className={
+                    isActive
+                      ? 'text-[#ff6b00] shrink-0'
+                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                  }
+                />
+                {!sidebarCollapsed && (
+                  <span className="text-[13px] truncate">{item.label}</span>
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Sidebar Controls Footer */}
-        <div className="p-3 border-t-2 border-zinc-200 dark:border-zinc-800 flex flex-col gap-3 shrink-0 bg-zinc-50/50 dark:bg-zinc-900/40">
-          
-          {/* PWA Install Button in Desktop Sidebar */}
+        {/* Sidebar Footer Controls */}
+        <div className="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2 shrink-0">
           {isInstallable && !isInstalled && (
             <button
               onClick={() => setIsInstallModalOpen(true)}
-              className={`flex items-center gap-2 p-2 rounded-xl text-xs font-mono font-bold bg-orange-500/10 border-2 border-orange-500/40 text-[#ff6b00] hover:bg-[#ff6b00] hover:text-white transition-all btn-spring ${
-                sidebarCollapsed ? 'justify-center px-0' : 'px-3'
+              className={`flex items-center gap-2 h-8 rounded-lg text-xs font-semibold bg-[#ff6b00]/10 border border-[#ff6b00]/25 text-[#ff6b00] hover:bg-[#ff6b00] hover:text-white transition-all cursor-pointer ${
+                sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
               }`}
               title="Install Align Studio App (PWA)"
             >
               <Download size={14} />
-              {!sidebarCollapsed && <span>Install App</span>}
+              {!sidebarCollapsed && <span>Install Desktop App</span>}
             </button>
           )}
 
-          {/* Heartbeat Status Indicator */}
-          {!sidebarCollapsed && (
-            <div className="flex items-center gap-2.5 text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 rounded-lg shadow-sm truncate animate-fade-in">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff6b00]"></span>
-              </span>
-              <span className="text-zinc-400 truncate">Status: <strong className="text-[#ff6b00]">{funStatus}</strong></span>
-            </div>
-          )}
-
-          {/* Theme & Collapse Controls */}
-          <div className={`flex items-center justify-between ${sidebarCollapsed ? 'flex-col gap-3' : 'flex-row'}`}>
-            <button 
+          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-1.5' : 'justify-between gap-1.5'}`}>
+            <button
               onClick={toggleTheme}
-              className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-500 rounded-lg transition-all btn-spring cursor-pointer"
-              title={theme === 'dark' ? "Switch to Light Mode (Industrial White)" : "Switch to Dark Mode (Carbon Slate)"}
+              className={`flex items-center gap-2 h-8 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200 dark:hover:border-white/[0.08] transition-all cursor-pointer ${
+                sidebarCollapsed ? 'w-9 justify-center px-0' : 'flex-1 px-2.5'
+              }`}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {theme === 'dark' ? <Sun size={15} className="text-amber-500" /> : <Moon size={15} className="text-[#ff6b00]" />}
+              {theme === 'dark' ? (
+                <>
+                  <Sun size={14} className="text-amber-400 shrink-0" />
+                  {!sidebarCollapsed && <span>Light Mode</span>}
+                </>
+              ) : (
+                <>
+                  <Moon size={14} className="text-zinc-600 shrink-0" />
+                  {!sidebarCollapsed && <span>Dark Mode</span>}
+                </>
+              )}
             </button>
 
-            <button 
+            <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-800 border-2 border-zinc-200 dark:border-zinc-700 hover:border-black dark:hover:border-zinc-500 rounded-lg transition-all btn-spring cursor-pointer"
-              title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200 dark:hover:border-white/[0.08] transition-all cursor-pointer shrink-0"
+              title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
-              {sidebarCollapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+              {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             </button>
           </div>
         </div>
-
       </aside>
 
       {/* Main Content Workspace Viewport */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-zinc-950 relative min-w-0">
-        
-        {/* Blueprint Dot Overlay */}
-        <div className="absolute inset-0 dot-pattern pointer-events-none z-0 opacity-85"></div>
-
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[var(--bg-app)] relative min-w-0">
         {/* Main Workspace Display Area */}
-        <main className="content-pane relative z-10 flex-1 overflow-hidden px-2 py-2 sm:px-4 sm:py-3 md:px-8 md:py-4 min-h-0 flex flex-col">
-          <div className="max-w-[1600px] mx-auto w-full flex-1 flex flex-col min-h-0">
+        <main className="content-pane relative z-10 flex-1 overflow-hidden p-2.5 sm:p-4 md:px-6 md:py-4 min-h-0 flex flex-col">
+          <div className="max-w-[1680px] mx-auto w-full flex-1 flex flex-col min-h-0">
             <div className={activeTab === 'diff' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <CodeDiff />
             </div>
@@ -450,7 +597,7 @@ function App() {
               <MarkdownStudio />
             </div>
             <div className={activeTab === 'toolbox' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
-              <DevToolbox initialTool={toolboxInitialTool} />
+              <DevToolbox initialTool={toolboxInitialTool} onToolChange={setToolboxInitialTool} />
             </div>
             <div className={activeTab === 'destress' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <DestressZone />
@@ -461,38 +608,52 @@ function App() {
           </div>
         </main>
 
-        {/* Desktop Modern Compact Footer (Hidden on Mobile) */}
-        <footer className="hidden md:flex relative z-10 bg-white/90 dark:bg-zinc-900/90 border-t-2 border-zinc-200/80 dark:border-zinc-800 py-3 px-6 md:px-8 flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0 backdrop-blur-md">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span>© {new Date().getFullYear()} Align Studio. All rights reserved.</span>
-            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">•</span>
+        {/* Minimal Desktop Status Bar */}
+        <footer className="hidden md:flex relative z-10 h-8 bg-white/85 dark:bg-[#111216]/85 border-t border-zinc-200/80 dark:border-white/[0.07] pl-5 pr-20 items-center justify-between gap-3 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 backdrop-blur-md select-none whitespace-nowrap overflow-hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={() => setActiveTab('feature-request')}
-              className="text-[#ff6b00] hover:underline font-bold transition-colors cursor-pointer flex items-center gap-1"
+              className="hover:text-[#ff6b00] font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0"
             >
-              <Lightbulb size={12} />
-              <span>Request Feature / Suggestion</span>
+              <Lightbulb size={11} className="text-[#ff6b00]" />
+              <span>Feedback</span>
             </button>
-            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">•</span>
+            <span className="hidden lg:inline text-zinc-300 dark:text-zinc-700 shrink-0">•</span>
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="hidden sm:flex items-center gap-1 hover:text-[#ff6b00] transition-colors"
+              className="hidden lg:flex items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer shrink-0"
             >
               <Command size={11} />
-              <span>Press <kbd className="px-1 bg-zinc-100 dark:bg-zinc-800 rounded font-mono text-[10px]">Ctrl+K</kbd> anywhere</span>
+              <span>
+                <kbd className="px-1 py-0.2 bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 rounded font-mono text-[10px]">
+                  Ctrl+K
+                </kbd>{' '}
+                palette
+              </span>
             </button>
           </div>
-          <div className="flex items-center gap-4 mt-2 sm:mt-0 font-medium flex-wrap">
-            <span>Version {VERSION}</span>
-            <span className="text-zinc-300 dark:text-zinc-700">|</span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            {visitorCount !== null && (
+              <>
+                <span
+                  className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-500 dark:text-zinc-400"
+                  title="Total site visits"
+                >
+                  <Eye size={11} className="text-[#ff6b00]" />
+                  <span>{visitorCount.toLocaleString()} visits</span>
+                </span>
+                <span className="text-zinc-300 dark:text-zinc-700">•</span>
+              </>
+            )}
+            <span className="font-mono text-[10px] text-zinc-400">v{VERSION}</span>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
             <span>
               Made with ❤️ by{' '}
-              <a 
-                href="https://www.vaptechsol.com" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="underline hover:text-zinc-800 dark:hover:text-zinc-200 text-[#ff6b00] font-bold transition-colors"
-                title="Visit VAPTechSol"
+              <a
+                href="https://www.vaptechsol.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#ff6b00] hover:underline font-medium"
               >
                 VAPTechSol
               </a>
@@ -500,72 +661,70 @@ function App() {
           </div>
         </footer>
 
-        {/* Mobile Bottom Navigation Bar (Visible only on < md screens) */}
-        <nav className="md:hidden pb-safe relative z-30 bg-zinc-50 dark:bg-zinc-900 border-t-2 border-zinc-200 dark:border-zinc-800 px-2 py-1 flex items-center justify-around shrink-0 select-none shadow-lg">
+        {/* Mobile Bottom Navigation Bar (< md) */}
+        <nav className="md:hidden pb-safe relative z-30 bg-white/95 dark:bg-[#111216]/95 backdrop-blur-md border-t border-zinc-200 dark:border-white/[0.08] px-2 py-1.5 flex items-center justify-around shrink-0 select-none">
           <button
             onClick={() => handleTabSelect('diff')}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all ${
-              activeTab === 'diff' 
-                ? 'text-[#ff6b00] font-bold' 
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              activeTab === 'diff'
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <GitCompare size={18} />
-            <span className="text-[10px] font-mono mt-0.5">Compare</span>
+            <GitCompare size={17} />
+            <span className="text-[10px] mt-0.5">Compare</span>
           </button>
 
           <button
             onClick={() => handleTabSelect('beautifier')}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all ${
-              activeTab === 'beautifier' 
-                ? 'text-[#ff6b00] font-bold' 
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              activeTab === 'beautifier'
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Sparkles size={18} />
-            <span className="text-[10px] font-mono mt-0.5">Beautify</span>
+            <Sparkles size={17} />
+            <span className="text-[10px] mt-0.5">Beautify</span>
           </button>
 
           <button
             onClick={() => handleTabSelect('sql-compare')}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all ${
-              activeTab === 'sql-compare' 
-                ? 'text-[#ff6b00] font-bold' 
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              activeTab === 'sql-compare'
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Database size={18} />
-            <span className="text-[10px] font-mono mt-0.5">SQL</span>
+            <Database size={17} />
+            <span className="text-[10px] mt-0.5">SQL</span>
           </button>
 
           <button
             onClick={() => handleTabSelect('toolbox')}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all ${
-              activeTab === 'toolbox' 
-                ? 'text-[#ff6b00] font-bold' 
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              activeTab === 'toolbox'
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Wrench size={18} />
-            <span className="text-[10px] font-mono mt-0.5">Toolbox</span>
+            <Wrench size={17} />
+            <span className="text-[10px] mt-0.5">Toolbox</span>
           </button>
 
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-all ${
-              ['markdown', 'destress', 'feature-request'].includes(activeTab) 
-                ? 'text-[#ff6b00] font-bold' 
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              ['markdown', 'destress', 'feature-request'].includes(activeTab)
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
             title="More Tools"
           >
-            <MoreHorizontal size={18} />
-            <span className="text-[10px] font-mono mt-0.5">More</span>
+            <MoreHorizontal size={17} />
+            <span className="text-[10px] mt-0.5">More</span>
           </button>
         </nav>
-
       </div>
-
     </div>
   );
 }

@@ -709,3 +709,44 @@ export function downloadHtmlReport(
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/**
+ * Apply a single diff hunk from one side to the other.
+ */
+export function applyHunkMerge(
+  sourceText: string,
+  hunk: DiffHunk,
+  direction: 'orig-to-mod' | 'mod-to-orig'
+): string {
+  const lines = sourceText === '' ? [] : sourceText.split('\n');
+  if (direction === 'orig-to-mod') {
+    const startIdx = Math.max(0, hunk.modStartLine - 1);
+    lines.splice(startIdx, hunk.modLines.length, ...hunk.origLines);
+  } else {
+    const startIdx = Math.max(0, hunk.origStartLine - 1);
+    lines.splice(startIdx, hunk.origLines.length, ...hunk.modLines);
+  }
+  return lines.join('\n');
+}
+
+function sortKeysDeep(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sortKeysDeep);
+  }
+  if (value !== null && typeof value === 'object') {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      sorted[key] = sortKeysDeep((value as Record<string, unknown>)[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
+/**
+ * Parse JSON, recursively sort object keys alphabetically, and pretty-print.
+ */
+export function sortAndFormatJson(input: string): string {
+  const parsed = JSON.parse(input);
+  return JSON.stringify(sortKeysDeep(parsed), null, 2);
+}

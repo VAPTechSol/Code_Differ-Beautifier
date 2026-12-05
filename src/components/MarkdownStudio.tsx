@@ -9,11 +9,7 @@ import {
   Columns, 
   Eye, 
   Code2, 
-  BookOpen, 
-  Sparkles,
-  Clock,
-  Hash,
-  Type
+  Sparkles
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
@@ -168,113 +164,108 @@ ${renderedHtml}
   };
 
   return (
-    <div className="flex flex-col h-full gap-3 select-none">
-      {/* Top Action Bar */}
-      <div className="card p-3 px-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-lg text-[#ff6b00]">
-            <BookOpen size={18} />
-          </div>
-          <div>
-            <h1 className="font-extrabold text-sm sm:text-base tracking-tight font-mono">
-              Markdown Studio
-            </h1>
-            <p className="text-[11px] text-zinc-400 font-mono">
-              Live dual-pane GitHub markdown editing, real-time statistics & instant exports
-            </p>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* View Mode Toggle */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-700">
+    <div className="animate-fade-in flex flex-col flex-1 min-h-0 gap-2.5 select-none">
+      {/* Single-Row Clean Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center bg-white dark:bg-white/[0.04] p-0.5 rounded-lg border border-zinc-200 dark:border-white/[0.08] h-8 shadow-2xs">
             <button
               onClick={() => setViewMode('split')}
-              className={`p-1.5 px-2.5 rounded-md text-xs font-mono font-bold flex items-center gap-1.5 transition-all ${
+              className={`h-full px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === 'split' 
-                  ? 'bg-white dark:bg-zinc-700 text-[#ff6b00] shadow-sm' 
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
               title="Split View (Editor & Preview)"
             >
-              <Columns size={13} />
+              <Columns size={12} />
               <span className="hidden sm:inline">Split</span>
             </button>
             <button
               onClick={() => setViewMode('editor')}
-              className={`p-1.5 px-2.5 rounded-md text-xs font-mono font-bold flex items-center gap-1.5 transition-all ${
+              className={`h-full px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === 'editor' 
-                  ? 'bg-white dark:bg-zinc-700 text-[#ff6b00] shadow-sm' 
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
               title="Editor Only"
             >
-              <Code2 size={13} />
+              <Code2 size={12} />
               <span className="hidden sm:inline">Editor</span>
             </button>
             <button
               onClick={() => setViewMode('preview')}
-              className={`p-1.5 px-2.5 rounded-md text-xs font-mono font-bold flex items-center gap-1.5 transition-all ${
+              className={`h-full px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === 'preview' 
-                  ? 'bg-white dark:bg-zinc-700 text-[#ff6b00] shadow-sm' 
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs' 
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
               title="Preview Only"
             >
-              <Eye size={13} />
+              <Eye size={12} />
               <span className="hidden sm:inline">Preview</span>
             </button>
           </div>
 
+          <div className="hidden lg:flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400 pl-2">
+            <span><strong className="font-mono text-zinc-800 dark:text-zinc-200">{stats.words}</strong> words</span>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
+            <span><strong className="font-mono text-zinc-800 dark:text-zinc-200">{stats.lines}</strong> lines</span>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
+            <span>~<strong className="font-mono text-zinc-800 dark:text-zinc-200">{stats.readMinutes}m</strong> read</span>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setContent(SAMPLE_MARKDOWN)}
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
+            className="btn-ghost h-8 px-2.5 text-xs"
             title="Load Sample Document"
           >
             <Sparkles size={13} className="text-[#ff6b00]" />
-            <span className="text-xs font-mono">Sample</span>
+            <span>Sample</span>
           </button>
 
           <button
             onClick={copyMd}
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
+            className="btn-ghost h-8 px-2.5 text-xs"
             title="Copy Raw Markdown"
           >
-            {copiedMd ? <Check size={13} className="text-green-600" /> : <Copy size={13} />}
-            <span className="text-xs font-mono">{copiedMd ? 'Copied MD' : 'Copy MD'}</span>
+            {copiedMd ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+            <span className="hidden sm:inline">{copiedMd ? 'Copied MD' : 'Copy MD'}</span>
           </button>
 
           <button
             onClick={copyHtml}
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
+            className="btn-ghost h-8 px-2.5 text-xs"
             title="Copy Rendered HTML Code"
           >
-            {copiedHtml ? <Check size={13} className="text-green-600" /> : <Code2 size={13} />}
-            <span className="text-xs font-mono">{copiedHtml ? 'Copied HTML' : 'Copy HTML'}</span>
+            {copiedHtml ? <Check size={13} className="text-emerald-500" /> : <Code2 size={13} />}
+            <span className="hidden sm:inline">{copiedHtml ? 'Copied HTML' : 'Copy HTML'}</span>
           </button>
 
           <button
             onClick={handleDownloadMd}
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
+            className="btn-secondary h-8 px-2.5 text-xs font-mono"
             title="Download .md file"
           >
-            <Download size={13} />
-            <span className="text-xs font-mono">.md</span>
+            <Download size={12} />
+            <span>.md</span>
           </button>
 
           <button
             onClick={handleDownloadHtml}
-            className="btn-secondary py-1.5 px-2.5 btn-spring"
+            className="btn-primary h-8 px-3 text-xs font-mono"
             title="Download .html file"
           >
-            <Download size={13} />
-            <span className="text-xs font-mono">.html</span>
+            <Download size={12} />
+            <span>.html</span>
           </button>
 
           <button
             onClick={() => handleContentChange('')}
-            className="btn-secondary py-1.5 px-2 btn-spring text-red-600 hover:text-red-700"
+            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
             title="Clear All Text"
           >
             <Trash2 size={13} />
@@ -282,42 +273,16 @@ ${renderedHtml}
         </div>
       </div>
 
-      {/* Metrics HUD */}
-      <div className="card p-2 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0 bg-zinc-50/70 dark:bg-zinc-900/60">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-            <Type size={13} className="text-[#ff6b00]" />
-            <span>Words: <strong className="text-zinc-900 dark:text-zinc-100">{stats.words}</strong></span>
-          </div>
-          <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-            <span>Chars: <strong className="text-zinc-900 dark:text-zinc-100">{stats.chars}</strong></span>
-          </div>
-          <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-            <span>Lines: <strong className="text-zinc-900 dark:text-zinc-100">{stats.lines}</strong></span>
-          </div>
-          <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-            <Hash size={13} className="text-[#ff6b00]" />
-            <span>Headings: <strong className="text-zinc-900 dark:text-zinc-100">{stats.headings}</strong></span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-zinc-500 font-mono text-[11px]">
-          <Clock size={12} className="text-amber-500" />
-          <span>Est. Reading: <strong>~{stats.readMinutes} min</strong></span>
-        </div>
-      </div>
-
       {/* Main Dual Workspace */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Monaco Editor Pane */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3">
         {(viewMode === 'split' || viewMode === 'editor') && (
-          <div className={`card overflow-hidden flex flex-col min-h-0 ${viewMode === 'editor' ? 'md:col-span-2' : ''}`}>
-            <div className="p-2 px-4 flex items-center justify-between border-b-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 shrink-0">
-              <span className="font-mono text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+          <div className={`card overflow-hidden flex flex-col min-h-0 p-0 ${viewMode === 'editor' ? 'md:col-span-2' : ''}`}>
+            <div className="h-9 px-3.5 flex items-center justify-between border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] shrink-0">
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
                 <Code2 size={13} className="text-[#ff6b00]" />
                 Markdown Input
               </span>
-              <span className="text-[10px] font-mono text-zinc-400">
+              <span className="text-[11px] font-mono text-zinc-400">
                 UTF-8 • Auto-saved
               </span>
             </div>
@@ -331,8 +296,8 @@ ${renderedHtml}
                 loading={<EditorSkeleton label="Initializing Markdown Synthesizer..." />}
                 options={{
                   minimap: { enabled: false },
-                  fontSize: 12,
-                  lineHeight: 19,
+                  fontSize: 12.5,
+                  lineHeight: 20,
                   fontFamily: "'JetBrains Mono', monospace",
                   automaticLayout: true,
                   wordWrap: 'on',
@@ -344,19 +309,18 @@ ${renderedHtml}
           </div>
         )}
 
-        {/* Live Preview Pane */}
         {(viewMode === 'split' || viewMode === 'preview') && (
-          <div className={`card overflow-hidden flex flex-col min-h-0 ${viewMode === 'preview' ? 'md:col-span-2' : ''}`}>
-            <div className="p-2 px-4 flex items-center justify-between border-b-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 shrink-0">
-              <span className="font-mono text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+          <div className={`card overflow-hidden flex flex-col min-h-0 p-0 ${viewMode === 'preview' ? 'md:col-span-2' : ''}`}>
+            <div className="h-9 px-3.5 flex items-center justify-between border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] shrink-0">
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
                 <Eye size={13} className="text-[#ff6b00]" />
-                Live GitHub Preview
+                Live Preview
               </span>
-              <span className="text-[10px] font-mono text-zinc-400">
-                GitHub Flavored Markdown
+              <span className="text-[11px] text-zinc-400">
+                GitHub Flavored
               </span>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 select-text">
+            <div className="flex-1 overflow-y-auto p-6 bg-white dark:bg-[#111216] text-zinc-900 dark:text-zinc-100 select-text">
               <div 
                 className="markdown-body prose dark:prose-invert max-w-none text-xs sm:text-sm leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: renderedHtml }}

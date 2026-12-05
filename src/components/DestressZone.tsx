@@ -217,137 +217,124 @@ export default function DestressZone() {
   };
 
   return (
-    <div className="animate-fade-in flex flex-col gap-6 flex-1 min-h-0 overflow-y-auto pb-10">
-      
+    <div className="animate-fade-in flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto pb-8 pr-1">
       {/* Intro Header */}
-      <div className="card p-6 border-2 border-zinc-200 dark:border-zinc-800 rounded-xl dot-pattern relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-        <div className="flex flex-col gap-1.5 text-center md:text-left">
-          <div className="flex items-center justify-center md:justify-start gap-2.5">
-            <span className="p-1.5 bg-[#ff6b00] rounded-xl text-black border-2 border-black flex items-center justify-center">
-              <Smile size={18} />
-            </span>
-            <h1 className="font-extrabold text-xl font-mono uppercase tracking-wider text-zinc-950 dark:text-zinc-50">
-              Developer Destress & Productivity Zone
-            </h1>
+      <div className="card p-5 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0">
+        <div className="flex items-center gap-3 text-center md:text-left">
+          <div className="w-10 h-10 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-xl text-[#ff6b00] flex items-center justify-center shrink-0">
+            <Smile size={20} />
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono max-w-2xl leading-relaxed">
-            Legacy code got you down? Client making last-minute scope changes? Pop some bubbles, release panic excuse formulas, smash spaghetti code, or click to build a virtual coding empire. Work is stressful, take a micro-break!
-          </p>
+          <div>
+            <h1 className="font-semibold text-base tracking-tight text-zinc-900 dark:text-white">
+              Developer Destress Zone
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 max-w-xl">
+              Take a micro-break between diffs: pop bubbles, battle legacy spaghetti code, or click to build a coding empire.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 font-mono text-xs font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-white p-3 rounded-lg border-2 border-zinc-200 dark:border-zinc-700 shadow-[3px_3px_0px_0px_#ff6b00]">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-          </span>
-          <span>Mental Health: Stable</span>
+        <div className="flex items-center gap-2 text-xs font-medium bg-zinc-50 dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-200 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-white/[0.08] shrink-0">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Status: Calm &amp; Focused</span>
         </div>
       </div>
 
       {/* Main Grid Workspaces */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* 1. THE PANIC BUTTON */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00] relative">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Zap size={13} className="text-[#ff6b00]" />
-            <span>Emergency excuse generator</span>
+            <span>Excuse Generator</span>
           </div>
           
-          <div className="p-6 flex flex-col items-center justify-center gap-5 flex-1 text-center dot-pattern">
-            {/* The giant panic button */}
+          <div className="p-5 flex flex-col items-center justify-center gap-4 flex-1 text-center">
             <button
               onClick={triggerPanic}
-              className={`h-28 w-28 rounded-full border-4 border-black font-extrabold text-sm uppercase tracking-widest transition-transform duration-150 btn-spring flex items-center justify-center cursor-pointer ${
+              className={`h-24 w-24 rounded-full border border-red-700/40 font-semibold text-xs uppercase tracking-wider transition-all duration-150 flex items-center justify-center cursor-pointer shadow-lg ${
                 isExcused 
-                  ? 'bg-red-700 scale-95 shadow-inner text-zinc-200' 
-                  : 'bg-red-500 hover:bg-red-600 text-white shadow-[0px_8px_0px_0px_#991b1b,0px_10px_0px_0px_#000000] hover:translate-y-[2px] active:translate-y-[6px] active:shadow-[0px_2px_0px_0px_#991b1b,0px_4px_0px_0px_#000000]'
+                  ? 'bg-red-700 scale-95 text-zinc-200 shadow-inner' 
+                  : 'bg-gradient-to-b from-red-500 to-red-600 hover:from-red-500 hover:to-red-700 text-white active:scale-95'
               }`}
-              style={{
-                backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px)'
-              }}
             >
               <span>Panic!</span>
             </button>
 
-            <div className={`p-4 bg-zinc-50 dark:bg-zinc-800/80 border-2 border-zinc-200 dark:border-zinc-700 rounded-lg w-full min-h-[70px] flex items-center justify-center font-mono text-xs font-bold leading-normal ${isExcused ? 'animate-wiggle text-red-600 dark:text-red-400 border-red-300 dark:border-red-800' : 'text-zinc-700 dark:text-zinc-200'}`}>
-              "{excuse}"
+            <div className={`p-3.5 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.08] rounded-xl w-full min-h-[64px] flex items-center justify-center text-xs font-medium leading-relaxed ${isExcused ? 'text-red-500 border-red-500/30' : 'text-zinc-700 dark:text-zinc-200'}`}>
+              &ldquo;{excuse}&rdquo;
             </div>
 
-            <span className="text-[10px] text-zinc-400 font-mono font-bold">
-              Times Panicked: {excuseCount}
+            <span className="text-[11px] font-mono text-zinc-400">
+              Triggered {excuseCount} {excuseCount === 1 ? 'time' : 'times'}
             </span>
           </div>
         </div>
 
         {/* 2. BUG BOSS BATTLER */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Skull size={13} className="text-[#ff6b00]" />
-            <span>Legacy Code Bug Battler</span>
+            <span>Legacy Bug Battler</span>
           </div>
 
-          <div className="p-5 flex flex-col gap-4 flex-1 dot-pattern">
-            {/* Boss visual card */}
-            <div className={`p-4 border-2 rounded-xl flex items-center justify-between transition-all duration-300 ${
+          <div className="p-4 flex flex-col gap-3.5 flex-1">
+            <div className={`p-3.5 border rounded-xl flex items-center justify-between transition-all duration-200 ${
               bossStatus === 'hit' 
-                ? 'bg-red-50 dark:bg-red-950/30 border-red-400 animate-wiggle' 
+                ? 'bg-red-500/10 border-red-500/40' 
                 : bossStatus === 'healed'
-                ? 'bg-green-50 dark:bg-green-950/30 border-green-400 scale-105'
+                ? 'bg-emerald-500/10 border-emerald-500/40'
                 : bossStatus === 'dead'
-                ? 'bg-zinc-950 border-black opacity-90'
-                : 'bg-zinc-50 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700'
+                ? 'bg-zinc-100 dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.08] opacity-75'
+                : 'bg-zinc-50 dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.08]'
             }`}>
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg border-2 border-black ${bossHp <= 0 ? 'bg-zinc-800 text-zinc-400' : 'bg-orange-100 text-[#ff6b00]'}`}>
-                  <Skull size={20} className={bossHp > 0 && bossStatus !== 'dead' ? "animate-pulse" : ""} />
+              <div className="flex items-center gap-2.5">
+                <div className={`p-2 rounded-lg border ${bossHp <= 0 ? 'bg-zinc-200 dark:bg-zinc-800 border-transparent text-zinc-400' : 'bg-[#ff6b00]/10 border-[#ff6b00]/20 text-[#ff6b00]'}`}>
+                  <Skull size={18} />
                 </div>
                 <div>
-                  <span className={`font-mono text-xs font-bold block ${bossHp <= 0 ? 'text-zinc-500 line-through' : 'text-zinc-900 dark:text-zinc-100'}`}>
-                    {bossHp <= 0 ? 'Clean Codebase 🎉' : 'Legacy Spaghetti Code'}
+                  <span className={`text-xs font-semibold block ${bossHp <= 0 ? 'text-zinc-500 line-through' : 'text-zinc-900 dark:text-zinc-100'}`}>
+                    {bossHp <= 0 ? 'Clean Codebase' : 'Legacy Spaghetti'}
                   </span>
-                  <span className="text-[9px] font-mono text-zinc-400 font-bold">
-                    Class: Monster Spaghetti Boss
+                  <span className="text-[11px] text-zinc-400">
+                    Boss Encounter
                   </span>
                 </div>
               </div>
 
-              {/* Health display */}
               <div className="text-right flex flex-col gap-1">
-                <span className="text-[10px] font-mono font-extrabold text-[#ff6b00]">
-                  HP: {bossHp} / {bossMaxHp}
+                <span className="text-[11px] font-mono font-semibold text-[#ff6b00]">
+                  {bossHp} / {bossMaxHp} HP
                 </span>
-                <div className="w-24 bg-zinc-200 dark:bg-zinc-700 h-2 rounded-full overflow-hidden border border-zinc-300 dark:border-zinc-600">
+                <div className="w-24 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                   <div 
                     className="bg-[#ff6b00] h-full transition-all duration-300"
                     style={{ width: `${(bossHp / bossMaxHp) * 100}%` }}
-                  ></div>
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Combat Actions */}
             <div className="flex gap-2">
               {bossHp > 0 ? (
                 <button
                   onClick={performAttack}
-                  className="btn-primary py-2 flex-1 btn-spring font-mono text-xs font-bold text-center"
+                  className="btn-primary h-8 flex-1 text-xs"
                 >
-                  ⚔️ Refactor & Slap Boss
+                  Refactor &amp; Attack
                 </button>
               ) : (
                 <button
                   onClick={resetBoss}
-                  className="btn-secondary py-2 flex-1 btn-spring font-mono text-xs font-bold text-center"
+                  className="btn-secondary h-8 flex-1 text-xs"
                 >
-                  🔄 Respawn Buggy Boss
+                  Respawn Boss
                 </button>
               )}
             </div>
 
-            {/* Combat Log */}
-            <div className="flex-1 bg-zinc-900 text-zinc-300 p-3 rounded-lg border border-black font-mono text-[10px] flex flex-col gap-1.5 overflow-y-auto max-h-[110px] leading-relaxed">
+            <div className="flex-1 bg-zinc-950 text-zinc-300 p-3 rounded-xl border border-zinc-800 font-mono text-[11px] flex flex-col gap-1.5 overflow-y-auto max-h-[115px] leading-relaxed">
               {battleLogs.map((log, idx) => (
-                <div key={idx} className={idx === 0 ? 'text-white font-bold' : 'text-zinc-400'}>
+                <div key={idx} className={idx === 0 ? 'text-white font-medium' : 'text-zinc-500'}>
                   {log}
                 </div>
               ))}
@@ -356,39 +343,35 @@ export default function DestressZone() {
         </div>
 
         {/* 3. PRODUCTIVITY CLICKER */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Coffee size={13} className="text-[#ff6b00]" />
-            <span>Productivity Simulator</span>
+            <span>Productivity Clicker</span>
           </div>
 
-          <div className="p-5 flex flex-col gap-4 flex-1 dot-pattern justify-between">
-            
-            {/* Clicker counters */}
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-2">
+          <div className="p-4 flex flex-col gap-3.5 flex-1 justify-between">
+            <div className="flex items-center justify-between border-b border-zinc-200/80 dark:border-white/[0.07] pb-2.5">
               <div className="flex flex-col">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Lines of Code</span>
-                <span className="text-xl font-mono font-extrabold text-[#ff6b00]">{loc} LOC</span>
+                <span className="text-[11px] text-zinc-400">Lines of Code</span>
+                <span className="text-lg font-mono font-bold text-[#ff6b00]">{loc} LOC</span>
               </div>
               <div className="flex flex-col text-right">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Passive Speed</span>
-                <span className="text-sm font-mono font-bold text-zinc-800 dark:text-zinc-100">{cps} LOC/sec</span>
+                <span className="text-[11px] text-zinc-400">Auto Speed</span>
+                <span className="text-sm font-mono font-semibold text-zinc-800 dark:text-zinc-100">{cps} LOC/s</span>
               </div>
             </div>
 
-            {/* Brew button */}
             <button
               onClick={manualClick}
-              className="py-3 px-4 bg-[#ff6b00] hover:bg-[#ff8533] border-2 border-black rounded-xl text-black font-mono font-extrabold text-xs btn-spring flex items-center justify-center gap-2 shadow-[2px_2px_0px_0px_#000000] active:translate-y-[2px] active:shadow-none cursor-pointer"
+              className="btn-primary py-2.5 px-4 text-xs w-full"
             >
               <Coffee size={14} />
-              <span>Write Code manually (+1 LOC)</span>
+              <span>Write Code (+1 LOC)</span>
             </button>
 
-            {/* Upgrade listing */}
             <div className="flex flex-col gap-1.5">
-              <span className="text-[9px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-0.5">Upgrade Equipment:</span>
-              <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto">
+              <span className="text-[11px] font-medium text-zinc-400">Upgrades</span>
+              <div className="flex flex-col gap-1.5 max-h-[135px] overflow-y-auto">
                 {upgrades.map((upg, idx) => {
                   const canBuy = loc >= upg.cost;
                   return (
@@ -396,50 +379,48 @@ export default function DestressZone() {
                       key={idx}
                       onClick={() => buyUpgrade(idx)}
                       disabled={!canBuy}
-                      className={`flex items-center justify-between p-1.5 px-2.5 border-2 rounded-lg text-left transition-all ${
+                      className={`flex items-center justify-between p-2 px-2.5 border rounded-lg text-left transition-all ${
                         canBuy 
-                          ? 'border-zinc-300 dark:border-zinc-700 hover:border-[#ff6b00] bg-card cursor-pointer' 
-                          : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 opacity-60 cursor-not-allowed'
+                          ? 'border-zinc-200 dark:border-white/[0.1] hover:border-[#ff6b00]/50 bg-zinc-50/50 dark:bg-white/[0.02] cursor-pointer' 
+                          : 'border-zinc-200/60 dark:border-white/[0.05] opacity-50 cursor-not-allowed'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <span className="text-xs">{upg.icon}</span>
                         <div>
-                          <span className="font-mono text-[10px] font-bold block text-zinc-800 dark:text-zinc-200">{upg.name}</span>
-                          <span className="text-[8px] font-mono text-zinc-400 font-bold">Adds +{upg.cpsBonus} LOC/s (Owned: {upg.count})</span>
+                          <span className="text-xs font-medium block text-zinc-800 dark:text-zinc-200">{upg.name}</span>
+                          <span className="text-[10px] font-mono text-zinc-400">+{upg.cpsBonus} LOC/s ({upg.count})</span>
                         </div>
                       </div>
-                      <span className={`font-mono text-[9px] font-extrabold px-1.5 py-0.5 rounded ${canBuy ? 'bg-orange-50 dark:bg-orange-950/40 text-[#ff6b00] border border-orange-200 dark:border-orange-800' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}`}>
-                        {upg.cost} LOC
+                      <span className={`font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md ${canBuy ? 'bg-[#ff6b00]/10 text-[#ff6b00]' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}`}>
+                        {upg.cost}
                       </span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
           </div>
         </div>
 
         {/* 4. HIGH-FIDELITY BUBBLE WRAP */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Smile size={13} className="text-[#ff6b00]" />
-            <span>High-Fidelity Bubble Wrap</span>
+            <span>Bubble Wrap</span>
           </div>
 
-          <div className="p-5 flex flex-col gap-4 flex-1 dot-pattern">
+          <div className="p-4 flex flex-col gap-3 flex-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono text-zinc-400">Pops: <strong className="text-zinc-900 dark:text-zinc-100">{popCount}</strong></span>
+              <span className="text-xs text-zinc-500">Popped: <strong className="font-mono text-zinc-900 dark:text-zinc-100">{popCount}</strong></span>
               <button 
                 onClick={resetBubbles}
-                className="btn-secondary py-1 px-2.5 btn-spring font-mono text-[9px] font-bold"
+                className="btn-secondary h-7 px-2.5 text-[11px]"
               >
-                🔄 Reset Sheet
+                Reset Sheet
               </button>
             </div>
 
-            {/* Inline CSS animations for bubble popping */}
             <style dangerouslySetInnerHTML={{__html: `
               @keyframes bubble-burst-ring {
                 0% { transform: scale(0.7); opacity: 1; border-width: 2px; }
@@ -456,66 +437,61 @@ export default function DestressZone() {
               .animate-pt-w { animation: particle-w 0.35s ease-out forwards; }
             `}} />
 
-            <div className="grid grid-cols-8 gap-1.5 bg-zinc-100 dark:bg-zinc-800/80 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-inner max-w-[280px] mx-auto">
+            <div className="grid grid-cols-8 gap-1.5 bg-zinc-100/80 dark:bg-white/[0.04] p-2.5 rounded-xl border border-zinc-200 dark:border-white/[0.08] max-w-[270px] mx-auto">
               {bubbles.map((active, idx) => (
                 <button
                   key={idx}
                   onClick={() => handlePop(idx)}
                   className={`h-7 w-7 rounded-full font-bold text-[9px] flex items-center justify-center transition-all relative overflow-visible ${
                     active 
-                      ? 'bg-gradient-to-br from-white to-zinc-100 dark:from-zinc-700 dark:to-zinc-800 border border-zinc-300 dark:border-zinc-600 shadow-sm active:scale-90 cursor-pointer hover:from-white hover:to-orange-50 dark:hover:from-zinc-600 dark:hover:to-zinc-700 hover:border-orange-300' 
-                      : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 border border-zinc-300/40 dark:border-zinc-700 pointer-events-none scale-90'
+                      ? 'bg-gradient-to-br from-white to-zinc-100 dark:from-zinc-700 dark:to-zinc-800 border border-zinc-300 dark:border-zinc-600 shadow-xs active:scale-90 cursor-pointer hover:border-[#ff6b00]/60' 
+                      : 'bg-zinc-200/70 dark:bg-zinc-800/60 text-zinc-400 dark:text-zinc-600 border border-transparent pointer-events-none scale-90'
                   }`}
                 >
                   {active ? (
                     <>
-                      {/* Highlight reflection */}
-                      <span className="absolute top-0.5 left-1 w-2 h-0.5 bg-white/80 rounded-full transform rotate-[-25deg] pointer-events-none"></span>
-                      {/* Inner bubble shape */}
-                      <span className="absolute inset-0.5 rounded-full border border-white/40 pointer-events-none"></span>
+                      <span className="absolute top-0.5 left-1 w-2 h-0.5 bg-white/80 rounded-full transform rotate-[-25deg] pointer-events-none" />
+                      <span className="absolute inset-0.5 rounded-full border border-white/40 pointer-events-none" />
                     </>
-                  ) : 'x'}
+                  ) : '×'}
 
-                  {/* Popping particle layers */}
                   {poppingList.filter(p => p.index === idx).map(p => (
                     <div key={p.id} className="absolute inset-0 pointer-events-none z-30 overflow-visible">
-                      {/* Expanding Ring */}
-                      <span className="absolute inset-0 rounded-full border-2 border-[#ff6b00] animate-burst-ring"></span>
-                      {/* 4 Shooting Particles */}
-                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-n"></span>
-                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-s"></span>
-                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-e"></span>
-                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-w"></span>
+                      <span className="absolute inset-0 rounded-full border-2 border-[#ff6b00] animate-burst-ring" />
+                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-n" />
+                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-s" />
+                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-e" />
+                      <span className="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-[#ff6b00] rounded-full animate-pt-w" />
                     </div>
                   ))}
                 </button>
               ))}
             </div>
             
-            <span className="text-[9px] text-zinc-400 font-mono text-center leading-normal">
+            <span className="text-[11px] text-zinc-400 text-center">
               {popCount === bubbles.length 
-                ? "🏆 All popped! Developer stress level decreased by 100%." 
-                : "Tip: Clicking bubbles releases tension."}
+                ? "All popped! Stress cleared." 
+                : "Click bubbles to pop"}
             </span>
           </div>
         </div>
 
         {/* 5. CODE INCINERATOR */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Flame size={13} className="text-[#ff6b00]" />
-            <span>Spaghetti Code Incinerator</span>
+            <span>Code Incinerator</span>
           </div>
 
-          <div className="p-5 flex flex-col gap-3.5 flex-1 dot-pattern">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-mono text-zinc-400">Paste bad queries or legacy scripts here:</span>
+          <div className="p-4 flex flex-col gap-3 flex-1">
+            <div className="flex flex-col gap-1.5 flex-1">
+              <span className="text-[11px] text-zinc-500">Paste frustrating legacy code to vaporize:</span>
               <textarea
-                rows={3}
+                rows={4}
                 value={incineratedCode}
                 onChange={(e) => setIncineratedCode(e.target.value)}
-                placeholder="E.g., SELECT * FROM users WHERE 1=1 OR name LIKE '%%';..."
-                className="w-full text-xs font-mono p-2.5 border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-lg focus:border-[#ff6b00] outline-none resize-none"
+                placeholder="SELECT * FROM legacy_table WHERE 1=1..."
+                className="w-full flex-1 text-xs font-mono p-3 border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/50 dark:bg-white/[0.03] text-zinc-900 dark:text-zinc-100 rounded-xl focus:border-[#ff6b00] outline-none resize-none"
                 disabled={isBurning}
               />
             </div>
@@ -523,86 +499,83 @@ export default function DestressZone() {
             <button
               onClick={startIncinerate}
               disabled={isBurning || !incineratedCode.trim()}
-              className="btn-primary py-2.5 btn-spring font-mono text-xs font-bold text-center flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+              className="btn-primary h-9 text-xs"
             >
-              <Flame size={14} className={isBurning ? "animate-pulse" : ""} />
-              <span>{isBurning ? 'Vaporizing...' : 'Incinerate Code!'}</span>
+              <Flame size={13} className={isBurning ? "animate-pulse" : ""} />
+              <span>{isBurning ? 'Vaporizing...' : 'Incinerate Code'}</span>
             </button>
 
             {burnComplete && (
-              <div className="p-2 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-[10px] font-mono font-bold border border-red-200 dark:border-red-800 rounded text-center animate-success-pop flex items-center justify-center gap-1">
-                <span>🔥 Code vaporized. Database is clean. Feel the stress flow away!</span>
+              <div className="p-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium border border-emerald-500/25 rounded-lg text-center animate-success-pop">
+                Code vaporized. Clean slate achieved.
               </div>
             )}
           </div>
         </div>
 
         {/* 6. SUPPORT CAFFEINE STATION */}
-        <div className="card border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col shadow-[4px_4px_0px_0px_#000000] dark:shadow-[4px_4px_0px_0px_#ff6b00]">
-          <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border-b-2 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+        <div className="card overflow-hidden flex flex-col p-0">
+          <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
             <Coffee size={13} className="text-[#ff6b00]" />
-            <span>Support VAPTechSol team</span>
+            <span>Support VAPTechSol</span>
           </div>
 
-          <div className="p-5 flex flex-col gap-4 flex-1 dot-pattern justify-between">
-            <div className="text-center flex flex-col gap-1">
-              <span className="font-extrabold text-xs text-zinc-900 dark:text-zinc-100 font-mono">Buy a Real Coffee</span>
-              <p className="text-[10px] text-zinc-400 font-mono leading-normal">
-                Help keep the developers awake. We run on pure caffeine and winking bracket algorithms!
+          <div className="p-4 flex flex-col gap-3.5 flex-1 justify-between">
+            <div className="flex flex-col gap-1">
+              <span className="font-semibold text-xs text-zinc-900 dark:text-zinc-100">Virtual Coffee Lounge</span>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                Send a virtual espresso to celebrate a clean merge or bug-free release.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-2">
               <button 
                 onClick={() => handleSupportCoffee(1, 5)}
-                className="card p-2 bg-card hover:border-[#ff6b00] border-2 border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center justify-between px-3 btn-spring cursor-pointer"
+                className="p-2.5 px-3 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-[#ff6b00]/40 border border-zinc-200 dark:border-white/[0.08] rounded-xl flex items-center justify-between transition-all cursor-pointer"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <span className="text-base">☕</span>
                   <div className="text-left">
-                    <span className="font-extrabold text-[10px] text-zinc-900 dark:text-zinc-100 font-mono block">1 Coffee</span>
-                    <span className="text-[9px] text-[#ff6b00] font-mono font-bold">Fueled Debugging</span>
+                    <span className="font-medium text-xs text-zinc-900 dark:text-zinc-100 block">1 Espresso</span>
+                    <span className="text-[10px] text-[#ff6b00]">Fueled Debugging</span>
                   </div>
                 </div>
-                <span className="text-[9px] font-mono font-extrabold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">$5</span>
+                <span className="text-[11px] font-mono font-semibold bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-white/[0.08]">$5</span>
               </button>
               
               <button 
                 onClick={() => handleSupportCoffee(3, 15)}
-                className="card p-2 bg-card hover:border-[#ff6b00] border-2 border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center justify-between px-3 btn-spring cursor-pointer"
+                className="p-2.5 px-3 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-[#ff6b00]/40 border border-zinc-200 dark:border-white/[0.08] rounded-xl flex items-center justify-between transition-all cursor-pointer"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <span className="text-base">☕☕</span>
                   <div className="text-left">
-                    <span className="font-extrabold text-[10px] text-zinc-900 dark:text-zinc-100 font-mono block">3 Coffees</span>
-                    <span className="text-[9px] text-[#ff6b00] font-mono font-bold">Squashed Bugs</span>
+                    <span className="font-medium text-xs text-zinc-900 dark:text-zinc-100 block">3 Espressos</span>
+                    <span className="text-[10px] text-[#ff6b00]">Squashed Bugs</span>
                   </div>
                 </div>
-                <span className="text-[9px] font-mono font-extrabold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">$15</span>
+                <span className="text-[11px] font-mono font-semibold bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-white/[0.08]">$15</span>
               </button>
             </div>
 
             {boughtCoffeeMsg && (
-              <div className="p-2 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 text-[10px] font-mono font-bold border border-green-200 dark:border-green-800 rounded text-center animate-success-pop">
+              <div className="p-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-xs font-medium border border-emerald-500/25 rounded-lg text-center animate-success-pop">
                 {boughtCoffeeMsg}
               </div>
             )}
 
-            <div className="text-center font-mono text-[9px] text-zinc-400">
-              Total virtual cups gifted: <strong className="text-zinc-800 dark:text-zinc-200">{coffeePurchases}</strong>
+            <div className="text-center text-[11px] text-zinc-400">
+              Virtual cups gifted: <strong className="font-mono text-zinc-700 dark:text-zinc-200">{coffeePurchases}</strong>
             </div>
           </div>
         </div>
-
       </div>
 
-      {/* Heartfelt VAPTechSol sign off */}
-      <div className="text-center font-mono text-[10px] text-zinc-400 flex items-center justify-center gap-1 py-4">
+      <div className="text-center text-xs text-zinc-400 flex items-center justify-center gap-1.5 py-2">
         <span>Made with</span>
-        <Heart size={10} className="text-[#ff6b00] fill-[#ff6b00]" />
-        <span>for stressed developers worldwide. Take care of your back!</span>
+        <Heart size={11} className="text-[#ff6b00] fill-[#ff6b00]" />
+        <span>for developers everywhere.</span>
       </div>
-
     </div>
   );
 }

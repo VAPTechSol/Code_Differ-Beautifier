@@ -465,7 +465,7 @@ export default function Beautifier() {
   };
 
   return (
-    <div className="animate-fade-in flex flex-col gap-4 flex-1 min-h-0 relative">
+    <div className="animate-fade-in flex flex-col gap-2.5 flex-1 min-h-0 relative">
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
       <SecretShieldModal
@@ -477,172 +477,144 @@ export default function Beautifier() {
         onToggleAutoMask={handleToggleAutoMask}
       />
       
-      {/* Settings bar */}
-      <div className="card flex flex-col overflow-hidden border-2 border-zinc-200 dark:border-zinc-800 shrink-0">
-        <div className="p-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-zinc-200 dark:border-zinc-800">
-          <div className="flex flex-wrap items-center gap-6">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Language</span>
-              <select 
-                value={language} 
-                onChange={handleLanguageChange}
-                className="py-1 px-3 pr-8"
-              >
-                {LANGUAGES.map(lang => (
-                  <option key={lang.value} value={lang.value}>{lang.label}</option>
-                ))}
-              </select>
-            </div>
+      {/* Single-Row Clean Beautifier Header */}
+      <div className="flex flex-col gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <select 
+              value={language} 
+              onChange={handleLanguageChange}
+              className="h-8 py-1 px-2.5 pr-7 text-xs font-medium shadow-2xs"
+              title="Select Language"
+            >
+              {LANGUAGES.map(lang => (
+                <option key={lang.value} value={lang.value}>{lang.label}</option>
+              ))}
+            </select>
 
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Tab Spacing</span>
-              <div className="flex items-center gap-2">
-                <select 
-                  value={indentWithTabs ? 'tabs' : indentSize.toString()}
-                  onChange={(e) => {
-                    if (e.target.value === 'tabs') {
-                      setIndentWithTabs(true);
-                    } else {
-                      setIndentWithTabs(false);
-                      setIndentSize(parseInt(e.target.value));
-                    }
-                  }}
-                  className="py-1 px-3 pr-8"
-                >
-                  <option value="2">2 Spaces</option>
-                  <option value="4">4 Spaces</option>
-                  <option value="8">8 Spaces</option>
-                  <option value="tabs">Tab Character</option>
-                </select>
-              </div>
-            </div>
+            <select 
+              value={indentWithTabs ? 'tabs' : indentSize.toString()}
+              onChange={(e) => {
+                if (e.target.value === 'tabs') {
+                  setIndentWithTabs(true);
+                } else {
+                  setIndentWithTabs(false);
+                  setIndentSize(parseInt(e.target.value));
+                }
+              }}
+              className="h-8 py-1 px-2.5 pr-7 text-xs font-medium shadow-2xs"
+              title="Indentation"
+            >
+              <option value="2">2 Spaces</option>
+              <option value="4">4 Spaces</option>
+              <option value="8">8 Spaces</option>
+              <option value="tabs">Tabs</option>
+            </select>
 
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Line Wrap</span>
-              <select 
-                value={wrapLineLength.toString()} 
-                onChange={(e) => setWrapLineLength(parseInt(e.target.value))}
-                className="py-1 px-3 pr-8"
-              >
-                <option value="80">80 chars</option>
-                <option value="100">100 chars</option>
-                <option value="120">120 chars</option>
-                <option value="9999">No Wrap</option>
-              </select>
-            </div>
+            <select 
+              value={wrapLineLength.toString()} 
+              onChange={(e) => setWrapLineLength(parseInt(e.target.value))}
+              className="h-8 py-1 px-2.5 pr-7 text-xs font-medium shadow-2xs"
+              title="Line Wrap Length"
+            >
+              <option value="80">Wrap 80</option>
+              <option value="100">Wrap 100</option>
+              <option value="120">Wrap 120</option>
+              <option value="9999">No Wrap</option>
+            </select>
 
             {language === 'sql' && (
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">SQL Parameters</span>
-                <button 
-                  onClick={() => setShowSqlSettings(!showSqlSettings)}
-                  className={`btn-secondary py-1.5 px-3 flex items-center gap-2 btn-spring ${showSqlSettings ? 'border-zinc-950 dark:border-zinc-600 bg-zinc-950 dark:bg-zinc-800 text-white font-bold shadow-[2px_2px_0px_0px_#000000] hover:text-white' : ''}`}
-                >
-                  <Sliders size={13} />
-                  <span>Advanced SQL Settings {showSqlSettings ? '▲' : '▼'}</span>
-                </button>
-              </div>
+              <button 
+                onClick={() => setShowSqlSettings(!showSqlSettings)}
+                className={`btn-secondary h-8 px-2.5 text-xs ${
+                  showSqlSettings ? 'bg-zinc-900 dark:bg-zinc-800 text-white border-transparent' : ''
+                }`}
+              >
+                <Sliders size={12} />
+                <span>SQL Rules</span>
+              </button>
             )}
 
-            <div className="flex items-center gap-2 pt-4 md:pt-0">
-              <label className="flex items-center gap-2.5 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
-                <input 
-                  type="checkbox" 
-                  checked={autoFormat}
-                  onChange={(e) => setAutoFormat(e.target.checked)}
-                  className="rounded-md border-2 border-zinc-300 dark:border-zinc-700 text-[#ff6b00] focus:ring-[#ff6b00] h-4.5 w-4.5 accent-[#ff6b00] cursor-pointer"
-                />
-                <span>Auto Format on Change</span>
-              </label>
-            </div>
+            <button
+              type="button"
+              onClick={() => setAutoFormat(!autoFormat)}
+              className={`btn-secondary h-8 px-2.5 text-xs ${
+                autoFormat ? 'border-[#ff6b00]/40 text-[#ff6b00]' : 'text-zinc-500'
+              }`}
+              title="Automatically format on every change"
+            >
+              <span>Auto-Format</span>
+              <span className="font-mono text-[10px]">{autoFormat ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Secret Shield Status Pill */}
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setIsShieldModalOpen(true)}
-              className={`btn-spring flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono font-bold border transition-all ${
-                protectedSecrets.length > 0
-                  ? 'bg-orange-500/10 text-[#ff6b00] border-orange-500/40 shadow-xs animate-pulse'
-                  : 'bg-white dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-700 hover:text-zinc-900 dark:hover:text-white'
+              className={`btn-ghost h-8 px-2.5 text-xs ${
+                protectedSecrets.length > 0 ? 'text-[#ff6b00]' : ''
               }`}
               title="Secret Shield: Protects credentials, tokens & API keys on paste"
             >
-              <Shield size={12} className={protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400'} />
+              <Shield size={13} className={protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400'} />
               <span className="hidden sm:inline">Shield</span>
-              <span className="text-[10px] px-1 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300">
-                {protectedSecrets.length > 0 ? `${protectedSecrets.length} Masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
+              <span className="font-mono text-[10px] text-zinc-400">
+                {protectedSecrets.length > 0 ? `${protectedSecrets.length}` : (autoMaskSecrets ? 'ON' : 'OFF')}
               </span>
             </button>
 
             <button 
+              onClick={handleClear} 
+              className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600" 
+              title="Clear Input"
+            >
+              <Trash2 size={13} />
+            </button>
+
+            <button 
               onClick={performFormatting} 
-              className={`btn-primary py-1.5 px-4 btn-spring text-xs ${formatSuccess ? 'bg-[#ff6b00] border-black hover:bg-[#ff8533] text-white shadow-[2px_2px_0px_0px_#000000]' : ''}`}
+              className="btn-primary h-8 px-3.5 text-xs"
               disabled={isFormatting}
             >
               {formatSuccess ? (
                 <>
                   <Check size={13} />
-                  <span>Beautified!</span>
+                  <span>Formatted</span>
                 </>
               ) : (
                 <>
                   <Sparkles size={13} />
-                  <span>{isFormatting ? 'Beautifying...' : 'Format Code'}</span>
+                  <span>{isFormatting ? 'Formatting...' : 'Format Code'}</span>
                 </>
               )}
-            </button>
-            
-            <button 
-              onClick={handleClear} 
-              className="btn-secondary py-1.5 px-3 btn-spring text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50/20" 
-              title="Clear Input"
-            >
-              <Trash2 size={13} />
             </button>
           </div>
         </div>
 
         {/* SQL Specific Options Drawer */}
         {language === 'sql' && showSqlSettings && (
-          <div className="p-5 bg-zinc-50 dark:bg-zinc-900 border-t-2 border-zinc-200 dark:border-zinc-800 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in text-sm dot-pattern">
-            {/* SQL Casing */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">SQL Casing</span>
-              
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Keywords:</label>
-                <select 
-                  value={sqlKeywordCase} 
-                  onChange={(e) => setSqlKeywordCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
-                >
+          <div className="card p-4 bg-white dark:bg-[#111216] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-fade-in text-xs">
+            <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+              <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">SQL Casing</span>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-zinc-600 dark:text-zinc-300 font-medium">Keywords</label>
+                <select value={sqlKeywordCase} onChange={(e) => setSqlKeywordCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
                   <option value="upper">UPPERCASE</option>
                   <option value="lower">lowercase</option>
                   <option value="preserve">Preserve</option>
                 </select>
               </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Functions:</label>
-                <select 
-                  value={sqlFunctionCase} 
-                  onChange={(e) => setSqlFunctionCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
-                >
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-zinc-600 dark:text-zinc-300 font-medium">Functions</label>
+                <select value={sqlFunctionCase} onChange={(e) => setSqlFunctionCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
                   <option value="upper">UPPERCASE</option>
                   <option value="lower">lowercase</option>
                   <option value="preserve">Preserve</option>
                 </select>
               </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Data Types:</label>
-                <select 
-                  value={sqlDataTypeCase} 
-                  onChange={(e) => setSqlDataTypeCase(e.target.value as any)}
-                  className="py-0.5 px-2 text-xs"
-                >
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-zinc-600 dark:text-zinc-300 font-medium">Data Types</label>
+                <select value={sqlDataTypeCase} onChange={(e) => setSqlDataTypeCase(e.target.value as any)} className="py-1 px-2 pr-6 text-xs">
                   <option value="upper">UPPERCASE</option>
                   <option value="lower">lowercase</option>
                   <option value="preserve">Preserve</option>
@@ -650,90 +622,76 @@ export default function Beautifier() {
               </div>
             </div>
 
-            {/* SQL Layout */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">Operators Placement</span>
-              <div className="flex flex-col gap-2">
-                <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Boolean break:</label>
-                <select 
-                  value={sqlLogicalOperatorNewline} 
-                  onChange={(e) => setSqlLogicalOperatorNewline(e.target.value as any)}
-                  className="py-1 px-2 text-xs w-full"
-                >
-                  <option value="before">Before Operator (AND/OR start)</option>
-                  <option value="after">After Operator (AND/OR end)</option>
-                </select>
-              </div>
+            <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+              <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">Operators Placement</span>
+              <label className="text-zinc-600 dark:text-zinc-300 font-medium">Boolean break</label>
+              <select value={sqlLogicalOperatorNewline} onChange={(e) => setSqlLogicalOperatorNewline(e.target.value as any)} className="py-1 px-2.5 text-xs w-full">
+                <option value="before">Before Operator (AND/OR start)</option>
+                <option value="after">After Operator (AND/OR end)</option>
+              </select>
             </div>
 
-            {/* SQL Width */}
-            <div className="card p-4 bg-white dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 flex flex-col gap-3">
-              <span className="font-extrabold text-[10px] text-zinc-400 font-mono uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-700 pb-1.5">SQL Width Rules</span>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-4">
-                  <label className="text-zinc-600 dark:text-zinc-300 text-xs font-mono font-bold">Wrap Threshold:</label>
-                  <span className="text-xs font-mono font-extrabold text-[#ff6b00]">{sqlExpressionWidth} chars</span>
-                </div>
-                <input 
-                  type="range" 
-                  min="20" 
-                  max="120" 
-                  step="5"
-                  value={sqlExpressionWidth} 
-                  onChange={(e) => setSqlExpressionWidth(parseInt(e.target.value))}
-                  className="w-full accent-[#ff6b00] h-2 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer border border-zinc-300 dark:border-zinc-600"
-                />
-                <span className="text-[10px] text-zinc-400 font-mono font-bold">Controls list breaking.</span>
+            <div className="p-3 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2">
+              <span className="font-semibold text-[11px] text-zinc-400 uppercase tracking-wider">Width Rules</span>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-zinc-600 dark:text-zinc-300 font-medium">Wrap Threshold</label>
+                <span className="font-mono font-semibold text-[#ff6b00]">{sqlExpressionWidth} chars</span>
               </div>
+              <input 
+                type="range" 
+                min="20" 
+                max="120" 
+                step="5"
+                value={sqlExpressionWidth} 
+                onChange={(e) => setSqlExpressionWidth(parseInt(e.target.value))}
+                className="w-full accent-[#ff6b00] h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer"
+              />
+              <span className="text-[11px] text-zinc-400">Controls list breaking.</span>
             </div>
 
-            {/* Info panel */}
-            <div className="card p-4 bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 flex flex-col gap-2 border-dashed">
-              <span className="font-extrabold text-[10px] text-zinc-700 dark:text-zinc-300 font-mono uppercase tracking-widest flex items-center gap-1">
+            <div className="p-3 rounded-xl bg-zinc-50/50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] flex flex-col gap-1.5">
+              <span className="font-semibold text-[11px] text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles size={12} className="text-[#ff6b00]" />
-                Redgate Engine Active
+                Redgate Engine
               </span>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal font-mono">
-                SQL dialect-aware token parsing formats your queries dynamically according to standard Redgate casing guidelines.
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                SQL dialect-aware token parsing formats queries dynamically using standard casing guidelines.
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Playful Success Popup Banner */}
+      {/* Subtle Floating Feedback Banner */}
       {formatSuccess && (
-        <div className="absolute top-[80px] left-1/2 -translate-x-1/2 z-20 bg-zinc-950 text-white text-xs font-bold font-mono border-2 border-black rounded-xl px-5 py-3 animate-success-pop shadow-[4px_4px_0px_0px_#ff6b00] flex items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-          </span>
+        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-30 bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-medium border border-white/10 rounded-full px-4 py-2 shadow-xl animate-success-pop flex items-center gap-2 pointer-events-none">
+          <Check size={13} className="text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {/* Mobile Tab Segmented Switcher (Visible only on < md) */}
-      <div className="flex md:hidden items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 shrink-0 select-none">
+      {/* Mobile Tab Segmented Switcher (< md) */}
+      <div className="flex md:hidden items-center bg-zinc-100 dark:bg-white/[0.05] p-1 rounded-xl border border-zinc-200 dark:border-white/[0.08] shrink-0 select-none">
         <button
           onClick={() => setMobileViewTab('input')}
-          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-mono font-bold transition-all text-center ${
+          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-medium transition-all text-center ${
             mobileViewTab === 'input' 
-              ? 'bg-[#ff6b00] text-white shadow-xs' 
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+              ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs' 
+              : 'text-zinc-500 dark:text-zinc-400'
           }`}
         >
-          Raw Input Code
+          Raw Input
         </button>
         <button
           onClick={() => setMobileViewTab('output')}
-          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-mono font-bold transition-all text-center flex items-center justify-center gap-1 ${
+          className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-medium transition-all text-center flex items-center justify-center gap-1.5 ${
             mobileViewTab === 'output' 
-              ? 'bg-[#ff6b00] text-white shadow-xs' 
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+              ? 'bg-[#ff6b00] text-white shadow-2xs' 
+              : 'text-zinc-500 dark:text-zinc-400'
           }`}
         >
-          <span>Beautified Output</span>
-          {outputCode && <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>}
+          <span>Output</span>
+          {outputCode && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />}
         </button>
       </div>
 
@@ -765,41 +723,33 @@ export default function Beautifier() {
         /* Desktop Dual Monaco Editor Panels */
         <div 
           ref={containerRef}
-          className={`flex flex-col md:flex-row gap-2.5 flex-1 min-h-0 relative ${isDragging ? 'select-none' : ''}`}
+          className={`flex flex-col md:flex-row gap-2 flex-1 min-h-0 relative ${isDragging ? 'select-none' : ''}`}
         >
           {/* Input Panel */}
           <div 
             style={{ width: `${splitWidth}%` }}
-            className="card dark-editor-card flex flex-col overflow-hidden min-w-0"
+            className="card dark-editor-card flex flex-col overflow-hidden min-w-0 p-0"
           >
-            <div className="border-b-2 border-zinc-200 dark:border-zinc-800 p-2.5 px-4 dark-terminal-header flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Raw Input Code</span>
-              </div>
+            <div className="h-9 px-3.5 dark-terminal-header flex items-center justify-between shrink-0">
+              <span className="font-medium text-xs text-zinc-600 dark:text-zinc-300">Raw Input</span>
               
-              {/* Quick Presets */}
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] font-mono font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mr-1 hidden sm:inline">Scramble Samples:</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] text-zinc-400 mr-1 hidden sm:inline">Samples:</span>
                 <button 
                   onClick={() => loadPreset('js')} 
-                  className="btn-terminal btn-spring py-0.5 px-2 text-[9px] font-mono font-bold"
+                  className="btn-terminal py-0.5 px-2 text-[11px]"
                 >
                   JS
                 </button>
                 <button 
                   onClick={() => loadPreset('sql')} 
-                  className="btn-terminal btn-spring py-0.5 px-2 text-[9px] font-mono font-bold"
+                  className="btn-terminal py-0.5 px-2 text-[11px]"
                 >
                   SQL
                 </button>
                 <button 
                   onClick={() => loadPreset('html')} 
-                  className="btn-terminal btn-spring py-0.5 px-2 text-[9px] font-mono font-bold"
+                  className="btn-terminal py-0.5 px-2 text-[11px]"
                 >
                   HTML
                 </button>
@@ -815,64 +765,53 @@ export default function Beautifier() {
                 theme={theme === 'dark' ? 'vs-dark' : 'vs'}
                 options={{
                   minimap: { enabled: false },
-                  fontSize: 12,
-                  lineHeight: 18,
+                  fontSize: 12.5,
+                  lineHeight: 19,
                   fontFamily: "'JetBrains Mono', monospace",
                   automaticLayout: true,
                   scrollBeyondLastLine: false,
                   wordWrap: 'on',
                   tabSize: indentSize,
                   insertSpaces: !indentWithTabs,
-                  padding: { top: 8, bottom: 8 }
+                  padding: { top: 10, bottom: 10 }
                 }}
               />
             </div>
           </div>
 
-          {/* Draggable Divider Splitter */}
+          {/* Slim Draggable Divider Splitter */}
           <div 
             onMouseDown={handleMouseDown}
-            className="hidden md:flex w-2.5 bg-zinc-100 hover:bg-[#ff6b00] active:bg-[#ff6b00] dark:bg-zinc-800 dark:hover:bg-[#ff6b00] dark:active:bg-[#ff6b00] cursor-col-resize transition-colors self-stretch rounded-full items-center justify-center relative z-20 group"
+            className="hidden md:flex w-1.5 hover:w-2 bg-transparent hover:bg-[#ff6b00]/40 active:bg-[#ff6b00] cursor-col-resize transition-all self-stretch rounded-full items-center justify-center relative z-20 group"
             title="Drag to resize panels"
           >
-            <div className="flex flex-col gap-1 pointer-events-none opacity-40 group-hover:opacity-100">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 dark:bg-zinc-400"></span>
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 dark:bg-zinc-400"></span>
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 dark:bg-zinc-400"></span>
-            </div>
+            <div className="w-0.5 h-8 rounded-full bg-zinc-300 dark:bg-zinc-700 group-hover:bg-[#ff6b00] transition-colors" />
           </div>
 
           {/* Output Panel */}
           <div 
             style={{ width: `${100 - splitWidth}%` }}
-            className="card dark-editor-card flex flex-col overflow-hidden min-w-0"
+            className="card dark-editor-card flex flex-col overflow-hidden min-w-0 p-0"
           >
-            <div className="border-b-2 border-zinc-200 dark:border-zinc-800 p-2.5 px-4 dark-terminal-header flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                  <span className="window-dot window-dot-red"></span>
-                  <span className="window-dot window-dot-yellow"></span>
-                  <span className="window-dot window-dot-green"></span>
-                </div>
-                <span className="font-bold text-xs uppercase tracking-wider font-mono">Beautified Output</span>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="h-9 px-3.5 dark-terminal-header flex items-center justify-between shrink-0">
+              <span className="font-medium text-xs text-zinc-600 dark:text-zinc-300">Beautified Output</span>
+              <div className="flex items-center gap-1.5">
                 <button 
                   onClick={copyOutput} 
                   disabled={!outputCode}
-                  className="btn-terminal btn-spring disabled:opacity-40"
+                  className="btn-terminal"
                 >
-                  {copied ? <Check size={12} className="text-green-600 animate-bounce" /> : <Copy size={12} />}
-                  <span className="ml-1">{copied ? 'Copied' : 'Copy'}</span>
+                  {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button 
                   onClick={downloadCode} 
                   disabled={!outputCode}
-                  className="btn-terminal btn-spring disabled:opacity-40"
+                  className="btn-terminal"
                   title="Download formatted file"
                 >
-                  <Download size={12} />
-                  <span className="ml-1 hidden sm:inline">Download</span>
+                  <Download size={11} />
+                  <span className="hidden sm:inline">Download</span>
                 </button>
               </div>
             </div>
@@ -886,14 +825,14 @@ export default function Beautifier() {
                 options={{
                   readOnly: true,
                   minimap: { enabled: true },
-                  fontSize: 12,
-                  lineHeight: 18,
+                  fontSize: 12.5,
+                  lineHeight: 19,
                   fontFamily: "'JetBrains Mono', monospace",
                   automaticLayout: true,
                   scrollBeyondLastLine: false,
                   wordWrap: 'on',
                   tabSize: indentSize,
-                  padding: { top: 8, bottom: 8 }
+                  padding: { top: 10, bottom: 10 }
                 }}
               />
             </div>

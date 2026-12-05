@@ -87,22 +87,22 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 w-full h-full bg-zinc-950 border-2 border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+    <div className="flex flex-col flex-1 min-h-0 w-full h-full bg-white dark:bg-[#111216] border border-zinc-200 dark:border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
       {/* Mini Action Bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 shrink-0 select-none">
+      <div className="flex items-center justify-between px-3 py-2 bg-zinc-50/90 dark:bg-white/[0.02] border-b border-zinc-200 dark:border-white/[0.08] shrink-0 select-none">
         <div className="flex items-center gap-2">
           {title && (
-            <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
+            <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
               {title}
             </span>
           )}
           {language && (
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-[#ff6b00] font-bold">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#ff6b00]/10 text-[#ff6b00] font-medium">
               {language}
             </span>
           )}
           <span className="text-[10px] font-mono text-zinc-400">
-            {lineCount} lines
+            {lineCount}L
           </span>
         </div>
 
@@ -112,14 +112,14 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
               <button
                 type="button"
                 onClick={handlePaste}
-                className="btn-terminal py-0.5 px-2 text-[10px] font-mono font-bold flex items-center gap-1 btn-spring"
+                className="btn-terminal py-1 px-2 text-[11px]"
                 title="Paste from clipboard"
               >
                 <ClipboardPaste size={11} className="text-[#ff6b00]" />
                 <span>Paste</span>
               </button>
 
-              <label className="btn-terminal py-0.5 px-2 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer btn-spring">
+              <label className="btn-terminal py-1 px-2 text-[11px] cursor-pointer">
                 <Upload size={11} />
                 <span>Upload</span>
                 <input
@@ -133,7 +133,7 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="p-1 text-zinc-400 hover:text-red-500 rounded"
+                className="p-1 text-zinc-400 hover:text-rose-500 rounded"
                 title="Clear"
               >
                 <Trash2 size={12} />
@@ -145,21 +145,20 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
             type="button"
             onClick={handleCopy}
             disabled={!value}
-            className="btn-terminal py-0.5 px-2 text-[10px] font-mono font-bold flex items-center gap-1 btn-spring disabled:opacity-40"
+            className="btn-terminal py-1 px-2 text-[11px]"
             title="Copy all code"
           >
-            {copied ? <Check size={11} className="text-green-500" /> : <Copy size={11} />}
+            {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>
 
       {/* Editor Body: Line numbers + Native Touch Textarea */}
-      <div className="flex flex-1 min-h-0 relative overflow-hidden bg-white dark:bg-zinc-950">
-        {/* Line Numbers Gutter */}
+      <div className="flex flex-1 min-h-0 relative overflow-hidden bg-white dark:bg-[#111216]">
         <div
           ref={lineNumbersRef}
-          className="w-10 sm:w-12 bg-zinc-50 dark:bg-zinc-900/60 border-r border-zinc-200 dark:border-zinc-800 select-none overflow-hidden py-3 text-right pr-2 shrink-0 pointer-events-none"
+          className="w-10 sm:w-12 bg-zinc-50/70 dark:bg-white/[0.02] border-r border-zinc-200 dark:border-white/[0.06] select-none overflow-hidden py-3 text-right pr-2 shrink-0 pointer-events-none"
         >
           {Array.from({ length: lineCount }, (_, i) => (
             <div
@@ -171,7 +170,6 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
           ))}
         </div>
 
-        {/* Textarea */}
         <textarea
           ref={textareaRef}
           value={value}
