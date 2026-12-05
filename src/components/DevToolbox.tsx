@@ -1,21 +1,24 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Copy, 
-  Check, 
-  Trash2, 
-  ArrowLeftRight, 
-  Download,
-  Upload,
-  Sparkles,
-  ArrowDownAZ,
-  ArrowUpAZ,
-  HelpCircle,
+  UploadSimple,
+  SortAscending,
+  SortDescending,
+  Question,
   Archive,
-  Minimize2,
+  ArrowsInSimple,
   Clock,
-  Wand2
-} from 'lucide-react';
+  MagicWand
+} from '@phosphor-icons/react';
 import { TOOLBOX_ITEMS, type ToolCategory } from '../constants/toolboxItems';
+import {
+  AnimatedCopyCheck,
+  AnimatedDownload,
+  AnimatedIcon,
+  AnimatedSparkle,
+  AnimatedSwap,
+  AnimatedTrash
+} from './AnimatedIcons';
 
 export type { ToolCategory };
 
@@ -768,7 +771,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-lg text-[#ff6b00] flex items-center justify-center shrink-0">
-              <ActiveToolIcon size={14} />
+              <AnimatedIcon icon={ActiveToolIcon} size={15} weight="duotone" effect="tilt" />
             </div>
             <div className="flex items-baseline gap-2">
               <h2 className="font-semibold text-sm tracking-tight text-zinc-900 dark:text-white">
@@ -788,7 +791,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               className="btn-secondary h-7 px-2.5 text-xs"
               title="Auto-detect JSON, JWT, Cron, Timestamp, URL, or Base64 from clipboard"
             >
-              <Wand2 size={12} className="text-[#ff6b00]" />
+              <AnimatedIcon icon={MagicWand} size={13} weight="duotone" effect="tilt" className="text-[#ff6b00]" />
               <span>Smart Detect</span>
             </button>
           </div>
@@ -886,7 +889,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 }`}
                 title="Toggle Cheatsheet"
               >
-                <HelpCircle size={13} />
+                <Question size={13} weight={showRegexCheatsheet ? 'duotone' : 'regular'} />
                 <span>Cheatsheet</span>
               </button>
             </div>
@@ -897,7 +900,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               ) : (
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#ff6b00]/10 text-[#ff6b00] font-medium text-[11px]">
-                    <Sparkles size={11} />
+                    <AnimatedSparkle size={12} />
                     {regexResults.matches.length} Match{regexResults.matches.length === 1 ? '' : 'es'}
                   </span>
                   <span className="text-zinc-400 text-[11px] font-mono">{regexTestStr.length} chars</span>
@@ -924,7 +927,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               <div className="h-9 px-3.5 dark-terminal-header flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-300 shrink-0">
                 <span>Test String</span>
                 <button onClick={() => setRegexTestStr('')} className="btn-terminal text-red-500">
-                  <Trash2 size={11} />
+                  <AnimatedTrash size={12} />
                 </button>
               </div>
               <textarea
@@ -943,7 +946,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                   className="btn-terminal"
                   disabled={regexResults.matches.length === 0}
                 >
-                  {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copied} size={12} />
                   <span>Copy</span>
                 </button>
               </div>
@@ -991,10 +994,10 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-medium text-zinc-400 mr-1">Sort:</span>
                 <button onClick={() => sortLines('asc')} className="btn-secondary h-7 px-2 text-xs" title="A to Z">
-                  <ArrowDownAZ size={12} /> A-Z
+                  <SortAscending size={13} /> A-Z
                 </button>
                 <button onClick={() => sortLines('desc')} className="btn-secondary h-7 px-2 text-xs" title="Z to A">
-                  <ArrowUpAZ size={12} /> Z-A
+                  <SortDescending size={13} /> Z-A
                 </button>
                 <button onClick={() => sortLines('length-asc')} className="btn-secondary h-7 px-2 text-xs" title="Shortest First">
                   Shortest
@@ -1065,11 +1068,11 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               <span>List &amp; Text Buffer</span>
               <div className="flex items-center gap-1.5">
                 <button onClick={() => copyToClipboard(textToolInput)} className="btn-terminal">
-                  {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copied} size={12} />
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button onClick={() => setTextToolInput('')} className="btn-terminal text-red-500">
-                  <Trash2 size={11} />
+                  <AnimatedTrash size={12} />
                 </button>
               </div>
             </div>
@@ -1150,14 +1153,14 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 onClick={() => copyToClipboard(generatedIds.join('\n'))}
                 className="btn-secondary h-8 px-2.5 text-xs"
               >
-                {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                <AnimatedCopyCheck copied={copied} size={12} />
                 <span>{copied ? 'Copied' : 'Copy All'}</span>
               </button>
               <button
                 onClick={() => generateIdsBatch()}
                 className="btn-primary h-8 px-3 text-xs"
               >
-                <Sparkles size={12} />
+                <AnimatedSparkle size={13} />
                 <span>Generate</span>
               </button>
             </div>
@@ -1335,7 +1338,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 {scratchpad.length} chars • {scratchpad.split(/\s+/).filter(Boolean).length} words
               </span>
               <button onClick={() => copyToClipboard(scratchpad)} className="btn-terminal">
-                {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                <AnimatedCopyCheck copied={copied} size={12} />
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
               <button 
@@ -1351,10 +1354,10 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 className="btn-terminal"
                 title="Download as Markdown"
               >
-                <Download size={11} />
+                <AnimatedDownload size={12} />
               </button>
               <button onClick={() => setScratchpad('')} className="btn-terminal text-red-500" title="Clear Scratchpad">
-                <Trash2 size={11} />
+                <AnimatedTrash size={12} />
               </button>
             </div>
           </div>
@@ -1379,11 +1382,11 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
               {activeTool === 'gzip' && (
                 <>
                   <button onClick={handleGzipCompress} className="btn-primary h-8 px-3 text-xs" title="Compress/Encrypt text to Gzip">
-                    <Archive size={13} />
+                    <Archive size={13} weight="duotone" />
                     <span>Compress</span>
                   </button>
                   <button onClick={handleGzipDecompress} className="btn-secondary h-8 px-3 text-xs" title="Decompress/Decrypt Base64 or Hex Gzip">
-                    <Minimize2 size={13} />
+                    <ArrowsInSimple size={13} />
                     <span>Decompress</span>
                   </button>
                   <div className="flex items-center gap-0.5 bg-zinc-100 dark:bg-white/[0.05] p-0.5 rounded-lg border border-zinc-200 dark:border-white/[0.08] h-8 text-[11px] font-mono">
@@ -1419,13 +1422,13 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                     ))}
                   </div>
                   <label className="btn-secondary h-8 px-2.5 text-xs cursor-pointer" title="Upload .gz file directly to decompress">
-                    <Upload size={12} />
+                    <UploadSimple size={13} />
                     <span>Upload .gz</span>
                     <input type="file" onChange={handleGzipFileUpload} accept=".gz,.gzip,.deflate,.bin" className="hidden" />
                   </label>
                   {gzipRawBytes && (
                     <button onClick={handleDownloadGz} className="btn-secondary h-8 px-2.5 text-xs" title="Download compressed .gz file">
-                      <Download size={12} />
+                      <AnimatedDownload size={13} />
                       <span>Save .gz</span>
                     </button>
                   )}
@@ -1477,7 +1480,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 className="btn-secondary h-8 px-2.5 text-xs"
                 title="Swap Input & Output"
               >
-                <ArrowLeftRight size={12} />
+                <AnimatedSwap size={13} />
                 <span>Swap</span>
               </button>
               <button 
@@ -1491,7 +1494,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                 className="btn-secondary h-8 w-8 p-0 flex items-center justify-center text-red-500 hover:text-red-600"
                 title="Clear"
               >
-                <Trash2 size={12} />
+                <AnimatedTrash size={13} />
               </button>
             </div>
           </div>
@@ -1533,7 +1536,7 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                   {activeTool === 'gzip' ? `Result (${gzipFormat.toUpperCase()} or Decoded Plaintext)` : 'Output Result'}
                 </span>
                 <button onClick={() => copyToClipboard(outputVal)} className="btn-terminal">
-                  {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copied} size={12} />
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>

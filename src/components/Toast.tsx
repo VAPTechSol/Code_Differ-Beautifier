@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { CheckCircle, WarningCircle, Info, X } from '@phosphor-icons/react';
 
 export interface ToastMessage {
   id: string;
@@ -33,9 +33,9 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: () =>
   }, [duration, onDismiss]);
 
   const icons = {
-    success: <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />,
-    info: <Info size={16} className="text-[#ff6b00] shrink-0 mt-0.5" />,
-    warning: <AlertCircle size={16} className="text-amber-500 shrink-0 mt-0.5" />
+    success: <CheckCircle size={16} weight="duotone" className="text-green-500 shrink-0 mt-0.5" />,
+    info: <Info size={16} weight="duotone" className="text-[#ff6b00] shrink-0 mt-0.5" />,
+    warning: <WarningCircle size={16} weight="duotone" className="text-amber-500 shrink-0 mt-0.5" />
   };
 
   const borderColors = {

@@ -1,4 +1,5 @@
-import { Shield, ShieldAlert, Check, Undo2, X, EyeOff, Lock } from 'lucide-react';
+import { ShieldWarning, Check, ArrowCounterClockwise, X, EyeSlash, Lock } from '@phosphor-icons/react';
+import { AnimatedShield } from './AnimatedIcons';
 import type { DetectedSecret } from '../utils/secretDetector';
 
 interface SecretShieldModalProps {
@@ -30,7 +31,7 @@ export default function SecretShieldModal({
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-xl text-[#ff6b00] flex items-center justify-center shrink-0">
-              <ShieldAlert size={18} />
+              <ShieldWarning size={18} weight="duotone" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -58,7 +59,7 @@ export default function SecretShieldModal({
         {/* Content */}
         <div className="p-5 flex flex-col gap-4 overflow-y-auto max-h-[60vh]">
           <div className="p-3 bg-zinc-50 dark:bg-white/[0.03] rounded-xl border border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed flex items-start gap-2.5">
-            <Lock size={14} className="text-[#ff6b00] shrink-0 mt-0.5" />
+            <Lock size={14} weight="duotone" className="text-[#ff6b00] shrink-0 mt-0.5" />
             <span>
               Tokens, API keys, and credentials detected in pasted text are masked with asterisks to prevent accidental exposure during screen shares or PR reviews.
             </span>
@@ -81,7 +82,7 @@ export default function SecretShieldModal({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-[#ff6b00] text-xs flex items-center gap-1.5">
-                      <EyeOff size={12} />
+                      <EyeSlash size={12} />
                       {sec.name}
                     </span>
                     <span className="text-[10px] font-mono text-zinc-400">Masked</span>
@@ -96,7 +97,7 @@ export default function SecretShieldModal({
 
           <div className="p-3 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Shield size={15} className="text-[#ff6b00]" />
+              <AnimatedShield protectedCount={1} size={15} />
               <div className="flex flex-col">
                 <span className="text-xs font-medium text-zinc-900 dark:text-white">Auto-Mask on Paste</span>
                 <span className="text-[11px] text-zinc-400">Detect and mask API keys automatically</span>
@@ -125,7 +126,7 @@ export default function SecretShieldModal({
               className="btn-secondary h-8 px-3 text-xs text-rose-500 hover:text-rose-600"
               title="Reveal and restore original raw credentials"
             >
-              <Undo2 size={13} />
+              <ArrowCounterClockwise size={13} />
               <span>Unmask Original</span>
             </button>
           ) : <div />}

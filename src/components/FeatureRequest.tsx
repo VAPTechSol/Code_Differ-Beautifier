@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
-import { 
-  Send, 
-  Mail, 
-  Sparkles, 
-  Check, 
-  Copy, 
-  ExternalLink, 
-  Lightbulb, 
-  Bug, 
-  Rocket, 
-  MessageSquare, 
-  Layers, 
+import {
+  PaperPlaneTilt,
+  Envelope,
+  Check,
+  ArrowSquareOut,
+  Lightbulb,
+  Bug,
+  RocketLaunch,
+  ChatText,
+  Stack,
   ShieldCheck,
   Globe
-} from 'lucide-react';
+} from '@phosphor-icons/react';
+import { AnimatedCopyCheck, AnimatedSparkle } from './AnimatedIcons';
 import { VERSION } from '../version';
 
 type RequestType = 'feature' | 'bug' | 'enhancement' | 'tool' | 'other';
@@ -31,10 +30,10 @@ export const FeatureRequest: React.FC = () => {
 
   const categories = [
     { id: 'feature' as RequestType, label: 'New Feature', icon: Lightbulb, color: 'text-amber-500' },
-    { id: 'enhancement' as RequestType, label: 'Enhancement', icon: Rocket, color: 'text-[#ff6b00]' },
+    { id: 'enhancement' as RequestType, label: 'Enhancement', icon: RocketLaunch, color: 'text-[#ff6b00]' },
     { id: 'bug' as RequestType, label: 'Bug Report', icon: Bug, color: 'text-red-500' },
-    { id: 'tool' as RequestType, label: 'New Tool Idea', icon: Layers, color: 'text-blue-500' },
-    { id: 'other' as RequestType, label: 'General Suggestion', icon: MessageSquare, color: 'text-emerald-500' }
+    { id: 'tool' as RequestType, label: 'New Tool Idea', icon: Stack, color: 'text-blue-500' },
+    { id: 'other' as RequestType, label: 'General Suggestion', icon: ChatText, color: 'text-emerald-500' }
   ];
 
   const buildEmailBody = () => {
@@ -104,7 +103,7 @@ export const FeatureRequest: React.FC = () => {
       <div className="card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-xl text-[#ff6b00] flex items-center justify-center shrink-0">
-            <Sparkles size={20} />
+            <AnimatedSparkle size={20} />
           </div>
           <div>
             <h1 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -125,9 +124,9 @@ export const FeatureRequest: React.FC = () => {
           rel="noopener noreferrer"
           className="btn-secondary h-8 px-3 text-xs flex items-center gap-1.5"
         >
-          <Globe size={13} className="text-[#ff6b00]" />
+          <Globe size={13} weight="duotone" className="text-[#ff6b00]" />
           <span>vaptechsol.com</span>
-          <ExternalLink size={11} className="text-zinc-400" />
+          <ArrowSquareOut size={11} className="text-zinc-400" />
         </a>
       </div>
 
@@ -168,7 +167,7 @@ export const FeatureRequest: React.FC = () => {
                       : 'border-zinc-200 dark:border-white/[0.08] bg-zinc-50/50 dark:bg-white/[0.02] text-zinc-500 hover:border-zinc-300 dark:hover:border-white/[0.16]'
                   }`}
                 >
-                  <Icon size={17} className={cat.color} />
+                  <Icon size={17} weight={isSelected ? 'duotone' : 'regular'} className={cat.color} />
                   <span className="text-[11px] leading-tight text-center">{cat.label}</span>
                 </button>
               );
@@ -256,7 +255,7 @@ export const FeatureRequest: React.FC = () => {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-zinc-200 dark:border-white/[0.08]">
           <div className="flex items-center gap-2 text-xs text-zinc-500">
-            <Mail size={13} className="text-[#ff6b00]" />
+            <Envelope size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Direct to <strong className="text-zinc-800 dark:text-zinc-200 font-medium">info@vaptechsol.com</strong></span>
           </div>
 
@@ -267,7 +266,7 @@ export const FeatureRequest: React.FC = () => {
               className="btn-secondary h-8 px-3 text-xs"
               title="Copy formatted email message to clipboard"
             >
-              {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+              <AnimatedCopyCheck copied={copied} size={13} />
               <span>{copied ? 'Copied' : 'Copy Draft'}</span>
             </button>
 
@@ -277,7 +276,7 @@ export const FeatureRequest: React.FC = () => {
               className="btn-secondary h-8 px-3 text-xs"
               title="Open draft directly in Gmail web interface"
             >
-              <ExternalLink size={13} />
+              <ArrowSquareOut size={13} />
               <span>Gmail</span>
             </button>
 
@@ -285,7 +284,7 @@ export const FeatureRequest: React.FC = () => {
               type="submit"
               className="btn-primary h-8 px-4 text-xs"
             >
-              <Send size={13} />
+              <PaperPlaneTilt size={13} weight="duotone" />
               <span>Send Request</span>
             </button>
           </div>
@@ -295,7 +294,7 @@ export const FeatureRequest: React.FC = () => {
       {/* Info Card */}
       <div className="card p-3.5 px-4 text-xs text-zinc-500 dark:text-zinc-400 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck size={15} className="text-[#ff6b00] shrink-0" />
+          <ShieldCheck size={15} weight="duotone" className="text-[#ff6b00] shrink-0" />
           <span>Reviewed directly by the engineering team at <strong className="text-zinc-800 dark:text-zinc-200 font-medium">VAPTechSol</strong>.</span>
         </div>
         <a 

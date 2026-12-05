@@ -1,36 +1,37 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Search, 
-  GitCompare, 
-  Database, 
-  Sparkles, 
-  Wrench, 
-  Smile, 
-  Sun, 
-  Moon, 
-  FileEdit, 
-  Binary, 
-  Link2, 
-  Type, 
-  KeyRound, 
-  ShieldCheck, 
-  FileJson,
-  Regex,
-  ListOrdered,
+import type { Icon } from '@phosphor-icons/react';
+import {
+  MagnifyingGlass,
+  GitDiff,
+  Database,
+  Sparkle,
+  Wrench,
+  Smiley,
+  Sun,
+  Moon,
+  NotePencil,
+  Binary,
+  Link,
+  TextAa,
+  Key,
+  ShieldCheck,
+  BracketsCurly,
+  Asterisk,
+  ListNumbers,
   FileArchive,
   Lightbulb,
   X,
   Fingerprint,
   Clock,
-  CalendarClock
-} from 'lucide-react';
+  CalendarDots
+} from '@phosphor-icons/react';
 
 export interface CommandItem {
   id: string;
   title: string;
   subtitle?: string;
   category: 'Tools' | 'Dev Toolbox' | 'Actions' | 'Languages';
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: Icon;
   action: () => void;
   keywords?: string[];
 }
@@ -90,7 +91,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Code Compare',
       subtitle: 'Compare side-by-side or inline code diffs',
       category: 'Tools',
-      icon: GitCompare,
+      icon: GitDiff,
       action: () => { onNavigateTab('diff'); onClose(); },
       keywords: ['compare', 'diff', 'code', 'merge', 'git']
     },
@@ -108,7 +109,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Code Beautifier',
       subtitle: 'Format JS, TS, HTML, CSS, JSON, SQL & Python',
       category: 'Tools',
-      icon: Sparkles,
+      icon: Sparkle,
       action: () => { onNavigateTab('beautifier'); onClose(); },
       keywords: ['beautify', 'format', 'prettify', 'indent', 'clean']
     },
@@ -117,7 +118,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Markdown Studio',
       subtitle: 'Live dual-pane Markdown editor with GitHub preview',
       category: 'Tools',
-      icon: FileEdit,
+      icon: NotePencil,
       action: () => { onNavigateTab('markdown'); onClose(); },
       keywords: ['markdown', 'md', 'preview', 'readme', 'documentation']
     },
@@ -135,7 +136,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Destress Zone',
       subtitle: 'Relaxation mini-games and team coffee lounge',
       category: 'Tools',
-      icon: Smile,
+      icon: Smiley,
       action: () => { onNavigateTab('destress'); onClose(); },
       keywords: ['games', 'destress', 'fun', 'break', 'coffee', 'balloon']
     },
@@ -155,7 +156,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Regex Lab',
       subtitle: 'Interactive regex pattern tester with capture groups',
       category: 'Dev Toolbox',
-      icon: Regex,
+      icon: Asterisk,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('regex');
@@ -168,7 +169,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Text & List Tools',
       subtitle: 'Sort lines, deduplicate, casing converters & line counters',
       category: 'Dev Toolbox',
-      icon: ListOrdered,
+      icon: ListNumbers,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('text-tools');
@@ -220,7 +221,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Cron Expression Parser',
       subtitle: 'Explain 5-field cron schedules and preview next 5 runs',
       category: 'Dev Toolbox',
-      icon: CalendarClock,
+      icon: CalendarDots,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('cron');
@@ -233,7 +234,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'JSON Studio',
       subtitle: 'Validate, format, and minify JSON payloads',
       category: 'Dev Toolbox',
-      icon: FileJson,
+      icon: BracketsCurly,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('json');
@@ -259,7 +260,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'URL Encoder / Decoder',
       subtitle: 'Safe URI component encoder & decoder',
       category: 'Dev Toolbox',
-      icon: Link2,
+      icon: Link,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('url');
@@ -272,7 +273,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Cryptographic Hashes',
       subtitle: 'Generate SHA-256, SHA-512 & SHA-1 hashes locally',
       category: 'Dev Toolbox',
-      icon: KeyRound,
+      icon: Key,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('hash');
@@ -298,7 +299,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Quick Case Converter',
       subtitle: 'CamelCase, kebab-case, snake_case & title case',
       category: 'Dev Toolbox',
-      icon: Type,
+      icon: TextAa,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('case');
@@ -311,7 +312,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Offline Scratchpad',
       subtitle: 'Auto-saved local note repository',
       category: 'Dev Toolbox',
-      icon: FileEdit,
+      icon: NotePencil,
       action: () => {
         onNavigateTab('toolbox');
         onNavigateToolbox?.('scratchpad');
@@ -338,7 +339,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Inspect What Changed',
       subtitle: 'Open detailed hunk and token breakdown of current diff',
       category: 'Actions',
-      icon: Sparkles,
+      icon: Sparkle,
       action: () => {
         onNavigateTab('diff');
         onClose();
@@ -406,7 +407,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       >
         {/* Search Header */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-200 dark:border-white/[0.08]">
-          <Search size={16} className="text-[#ff6b00] shrink-0" />
+          <MagnifyingGlass size={16} weight="duotone" className="text-[#ff6b00] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -462,7 +463,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         ? 'bg-[#ff6b00] border-transparent text-white' 
                         : 'bg-zinc-100 dark:bg-white/[0.05] border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400'
                     }`}>
-                      <Icon size={15} />
+                      <Icon size={16} weight={isSelected ? 'duotone' : 'regular'} />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className={`text-xs truncate ${isSelected ? 'font-semibold' : 'font-medium'}`}>

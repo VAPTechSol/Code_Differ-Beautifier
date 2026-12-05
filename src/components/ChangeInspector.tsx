@@ -1,20 +1,17 @@
 import { useState, useMemo } from 'react';
-import { 
-  Sparkles, 
-  ExternalLink, 
-  Copy, 
-  Check, 
-  Download, 
-  Search, 
-  Filter, 
-  ChevronDown, 
-  ChevronUp, 
-  FileCode, 
+import {
+  ArrowSquareOut,
+  MagnifyingGlass,
+  Funnel,
+  CaretDown,
+  CaretUp,
+  FileCode,
   ArrowRight,
   GitCommit,
-  CheckCircle2,
+  CheckCircle,
   X
-} from 'lucide-react';
+} from '@phosphor-icons/react';
+import { AnimatedCopyCheck, AnimatedDownload, AnimatedSparkle } from './AnimatedIcons';
 import type { DiffHunk, DetailedDiffResult } from '../utils/diffUtils';
 
 interface ChangeInspectorProps {
@@ -86,7 +83,7 @@ export default function ChangeInspector({
         <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] flex items-center justify-between shrink-0 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-xl text-[#ff6b00] flex items-center justify-center shrink-0">
-              <Sparkles size={17} />
+              <AnimatedSparkle size={17} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -109,16 +106,16 @@ export default function ChangeInspector({
               className="btn-secondary h-8 px-3 text-xs"
               title="Copy PR notes with exact diff breakdown"
             >
-              {copiedPr ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+              {copiedPr ? <AnimatedCopyCheck copied={copiedPr} size={13} /> : <AnimatedCopyCheck copied={false} size={13} />}
               <span className="hidden sm:inline">{copiedPr ? 'Copied PR Notes' : 'Copy PR Notes'}</span>
             </button>
 
             <button
               onClick={onExportHtml}
-              className="btn-primary h-8 px-3 text-xs"
+              className="group btn-primary h-8 px-3 text-xs"
               title="Download standalone interactive HTML diff report"
             >
-              <Download size={13} />
+              <AnimatedDownload size={13} />
               <span className="hidden sm:inline">Export HTML</span>
             </button>
 
@@ -168,13 +165,13 @@ export default function ChangeInspector({
               onClick={() => setShowSummary(!showSummary)}
             >
               <div className="flex items-center gap-2">
-                <GitCommit size={15} className="text-[#ff6b00]" />
+                <GitCommit size={15} weight="duotone" className="text-[#ff6b00]" />
                 <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                   Semantic Summary ({smartSummary.length} Insights)
                 </span>
               </div>
               <button className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
-                {showSummary ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                {showSummary ? <CaretUp size={15} /> : <CaretDown size={15} />}
               </button>
             </div>
 
@@ -198,7 +195,7 @@ export default function ChangeInspector({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
               <span className="text-xs text-zinc-400 mr-1 flex items-center">
-                <Filter size={12} />
+                <Funnel size={12} weight={filterType !== 'all' ? 'duotone' : 'regular'} />
               </span>
               <button
                 onClick={() => setFilterType('all')}
@@ -246,7 +243,7 @@ export default function ChangeInspector({
             </div>
 
             <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+              <MagnifyingGlass size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
                 placeholder="Search within changes..."
@@ -263,13 +260,13 @@ export default function ChangeInspector({
               <div className="p-8 rounded-xl border border-zinc-200 dark:border-white/[0.08] text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
                 {hunks.length === 0 ? (
                   <>
-                    <CheckCircle2 size={28} className="text-emerald-500 mb-1" />
+                    <CheckCircle size={28} weight="duotone" className="text-emerald-500 mb-1" />
                     <span className="font-semibold text-sm text-zinc-800 dark:text-zinc-200">Both files are identical</span>
                     <span className="text-xs">No differences were found between the original and modified snippets.</span>
                   </>
                 ) : (
                   <>
-                    <Search size={24} className="text-zinc-400 mb-1" />
+                    <MagnifyingGlass size={24} weight="duotone" className="text-zinc-400 mb-1" />
                     <span className="font-semibold text-sm text-zinc-800 dark:text-zinc-200">No matching changes found</span>
                     <span className="text-xs">Try clearing your search query or switching filter tabs.</span>
                   </>
@@ -331,7 +328,7 @@ export default function ChangeInspector({
                           className="btn-terminal py-1 px-2.5 text-xs"
                           title="Jump to this line in Monaco Editor"
                         >
-                          <ExternalLink size={11} />
+                          <ArrowSquareOut size={11} />
                           <span>Locate</span>
                         </button>
 
@@ -339,7 +336,7 @@ export default function ChangeInspector({
                           onClick={() => toggleHunk(hunk.id)}
                           className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
                         >
-                          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {isExpanded ? <CaretUp size={14} /> : <CaretDown size={14} />}
                         </button>
                       </div>
                     </div>
@@ -419,7 +416,7 @@ export default function ChangeInspector({
         {/* Footer Actions */}
         <div className="px-5 py-3 border-t border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] flex items-center justify-between text-xs text-zinc-500 shrink-0">
           <div className="flex items-center gap-2">
-            <FileCode size={13} className="text-[#ff6b00]" />
+            <FileCode size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Click &apos;Locate&apos; on any hunk to jump directly to that line</span>
           </div>
 

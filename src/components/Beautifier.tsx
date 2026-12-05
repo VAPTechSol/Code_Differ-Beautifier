@@ -2,15 +2,17 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import jsBeautify from 'js-beautify';
 import { format as formatSql } from 'sql-formatter';
-import { 
-  Sparkles, 
-  Copy, 
-  Check, 
-  Trash2, 
-  Download,
-  Sliders,
-  Shield
-} from 'lucide-react';
+import {
+  Check,
+  Sliders
+} from '@phosphor-icons/react';
+import {
+  AnimatedCopyCheck,
+  AnimatedDownload,
+  AnimatedShield,
+  AnimatedSparkle,
+  AnimatedTrash
+} from './AnimatedIcons';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
 import SecretShieldModal from './SecretShieldModal';
@@ -530,7 +532,7 @@ export default function Beautifier() {
                   showSqlSettings ? 'bg-zinc-900 dark:bg-zinc-800 text-white border-transparent' : ''
                 }`}
               >
-                <Sliders size={12} />
+                <Sliders size={12} weight={showSqlSettings ? 'duotone' : 'regular'} />
                 <span>SQL Rules</span>
               </button>
             )}
@@ -556,7 +558,7 @@ export default function Beautifier() {
               }`}
               title="Secret Shield: Protects credentials, tokens & API keys on paste"
             >
-              <Shield size={13} className={protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400'} />
+              <AnimatedShield protectedCount={protectedSecrets.length} size={13} />
               <span className="hidden sm:inline">Shield</span>
               <span className="font-mono text-[10px] text-zinc-400">
                 {protectedSecrets.length > 0 ? `${protectedSecrets.length}` : (autoMaskSecrets ? 'ON' : 'OFF')}
@@ -565,10 +567,10 @@ export default function Beautifier() {
 
             <button 
               onClick={handleClear} 
-              className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600" 
+              className="group btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600" 
               title="Clear Input"
             >
-              <Trash2 size={13} />
+              <AnimatedTrash size={13} />
             </button>
 
             <button 
@@ -578,12 +580,12 @@ export default function Beautifier() {
             >
               {formatSuccess ? (
                 <>
-                  <Check size={13} />
+                  <Check size={13} weight="bold" />
                   <span>Formatted</span>
                 </>
               ) : (
                 <>
-                  <Sparkles size={13} />
+                  <AnimatedSparkle size={13} />
                   <span>{isFormatting ? 'Formatting...' : 'Format Code'}</span>
                 </>
               )}
@@ -651,7 +653,7 @@ export default function Beautifier() {
 
             <div className="p-3 rounded-xl bg-zinc-50/50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] flex flex-col gap-1.5">
               <span className="font-semibold text-[11px] text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles size={12} className="text-[#ff6b00]" />
+                <AnimatedSparkle size={12} className="text-[#ff6b00]" />
                 Redgate Engine
               </span>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -665,7 +667,7 @@ export default function Beautifier() {
       {/* Subtle Floating Feedback Banner */}
       {formatSuccess && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-30 bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-medium border border-white/10 rounded-full px-4 py-2 shadow-xl animate-success-pop flex items-center gap-2 pointer-events-none">
-          <Check size={13} className="text-emerald-400" />
+          <Check size={13} weight="bold" className="text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -801,16 +803,16 @@ export default function Beautifier() {
                   disabled={!outputCode}
                   className="btn-terminal"
                 >
-                  {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copied} size={11} />
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button 
                   onClick={downloadCode} 
                   disabled={!outputCode}
-                  className="btn-terminal"
+                  className="group btn-terminal"
                   title="Download formatted file"
                 >
-                  <Download size={11} />
+                  <AnimatedDownload size={11} />
                   <span className="hidden sm:inline">Download</span>
                 </button>
               </div>

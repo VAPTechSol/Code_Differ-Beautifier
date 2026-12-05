@@ -1,26 +1,28 @@
 import { useState, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import {
-  GitCompare,
+  GitDiff,
   Database,
-  Sparkles,
+  Sparkle,
   Wrench,
-  Smile,
-  Sun,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Smiley,
+  SidebarSimple,
   BookOpen,
-  Search,
   Command,
   Lightbulb,
-  Menu,
+  List,
   X,
-  Download,
-  MoreHorizontal,
+  DownloadSimple,
+  DotsThree,
   ShieldCheck,
   Eye,
-  ChevronDown
-} from 'lucide-react';
+  CaretDown
+} from '@phosphor-icons/react';
+import {
+  AnimatedIcon,
+  AnimatedThemeIcon,
+  AnimatedSearch
+} from './components/AnimatedIcons';
 import CodeDiff from './components/CodeDiff';
 import SqlCompare from './components/SqlCompare';
 import Beautifier from './components/Beautifier';
@@ -91,14 +93,14 @@ function App() {
   }, []);
 
   const primaryNavItems = [
-    { id: 'diff' as Tab, label: 'Code Compare', icon: GitCompare, description: 'Side-by-side & inline code diffs' },
+    { id: 'diff' as Tab, label: 'Code Compare', icon: GitDiff, description: 'Side-by-side & inline code diffs' },
     { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Dialect-aware SQL query diffs' },
-    { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkles, description: 'Format JS, TS, HTML, CSS, JSON & SQL' },
+    { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkle, description: 'Format JS, TS, HTML, CSS, JSON & SQL' },
     { id: 'markdown' as Tab, label: 'Markdown Studio', icon: BookOpen, description: 'Dual-pane markdown editor & export' }
   ];
 
   const secondaryNavItems = [
-    { id: 'destress' as Tab, label: 'Destress Zone', icon: Smile, description: 'Mini-games & quick developer break' },
+    { id: 'destress' as Tab, label: 'Destress Zone', icon: Smiley, description: 'Mini-games & quick developer break' },
     { id: 'feature-request' as Tab, label: 'Feature Request', icon: Lightbulb, description: 'Share ideas with VAPTechSol' }
   ];
 
@@ -118,6 +120,7 @@ function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)] font-sans">
       {/* Command Palette Modal */}
       <CommandPalette
@@ -162,7 +165,7 @@ function App() {
               className="btn-primary py-1 px-2.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 mr-1"
               title="Install Align Studio App"
             >
-              <Download size={12} />
+              <DownloadSimple size={12} weight="bold" />
               <span>Install</span>
             </button>
           )}
@@ -172,7 +175,7 @@ function App() {
             className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
             title="Search Tools (Cmd+K)"
           >
-            <Search size={16} />
+            <AnimatedSearch size={16} />
           </button>
 
           <button
@@ -180,7 +183,7 @@ function App() {
             className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors"
             title="Toggle theme"
           >
-            {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-zinc-700" />}
+            <AnimatedThemeIcon theme={theme} size={16} />
           </button>
 
           <button
@@ -189,7 +192,7 @@ function App() {
             title="Open Menu"
             aria-label="Toggle navigation drawer"
           >
-            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            {isMobileMenuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
           </button>
         </div>
       </header>
@@ -315,7 +318,7 @@ function App() {
               }}
               className="mt-2 flex items-center gap-3 p-3 rounded-xl bg-[#ff6b00]/8 border border-[#ff6b00]/25 text-[#ff6b00] text-left hover:bg-[#ff6b00]/12 transition-colors"
             >
-              <Download size={17} />
+              <DownloadSimple size={17} weight="duotone" />
               <div>
                 <span className="text-[13px] font-semibold block">Install App (PWA)</span>
                 <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
@@ -397,7 +400,7 @@ function App() {
             title="Quick Search & Commands (Ctrl + K)"
           >
             <div className="flex items-center gap-2">
-              <Search size={13} className="text-zinc-400 shrink-0" />
+              <AnimatedSearch size={13} className="text-zinc-400 shrink-0" />
               {!sidebarCollapsed && <span>Search...</span>}
             </div>
             {!sidebarCollapsed && (
@@ -429,8 +432,11 @@ function App() {
                 } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
                 title={sidebarCollapsed ? item.label : undefined}
               >
-                <Icon
+                <AnimatedIcon
+                  icon={Icon}
                   size={15}
+                  active={isActive}
+                  effect="lift"
                   className={
                     isActive
                       ? 'text-[#ff6b00] shrink-0'
@@ -453,8 +459,9 @@ function App() {
               className="w-full flex items-center justify-between px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
             >
               <span>Dev Utilities ({TOOLBOX_ITEMS.length})</span>
-              <ChevronDown
+              <CaretDown
                 size={12}
+                weight="bold"
                 className={`transition-transform duration-150 ${utilitiesExpanded ? 'rotate-0' : '-rotate-90'}`}
               />
             </button>
@@ -478,8 +485,11 @@ function App() {
                     } ${sidebarCollapsed ? 'h-8 justify-center px-0' : 'h-7.5 px-2'}`}
                     title={sidebarCollapsed ? item.label : item.description}
                   >
-                    <Icon
-                      size={13}
+                    <AnimatedIcon
+                      icon={Icon}
+                      size={14}
+                      active={isActive}
+                      effect="lift"
                       className={
                         isActive
                           ? 'text-[#ff6b00] shrink-0'
@@ -516,8 +526,11 @@ function App() {
                 } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
                 title={sidebarCollapsed ? item.label : undefined}
               >
-                <Icon
+                <AnimatedIcon
+                  icon={Icon}
                   size={15}
+                  active={isActive}
+                  effect="lift"
                   className={
                     isActive
                       ? 'text-[#ff6b00] shrink-0'
@@ -542,7 +555,7 @@ function App() {
               }`}
               title="Install Align Studio App (PWA)"
             >
-              <Download size={14} />
+              <DownloadSimple size={14} weight="duotone" />
               {!sidebarCollapsed && <span>Install Desktop App</span>}
             </button>
           )}
@@ -555,17 +568,8 @@ function App() {
               }`}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {theme === 'dark' ? (
-                <>
-                  <Sun size={14} className="text-amber-400 shrink-0" />
-                  {!sidebarCollapsed && <span>Light Mode</span>}
-                </>
-              ) : (
-                <>
-                  <Moon size={14} className="text-zinc-600 shrink-0" />
-                  {!sidebarCollapsed && <span>Dark Mode</span>}
-                </>
-              )}
+              <AnimatedThemeIcon theme={theme} size={15} />
+              {!sidebarCollapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
             </button>
 
             <button
@@ -573,7 +577,7 @@ function App() {
               className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200 dark:hover:border-white/[0.08] transition-all cursor-pointer shrink-0"
               title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
-              {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+              <SidebarSimple size={16} weight={sidebarCollapsed ? 'duotone' : 'regular'} />
             </button>
           </div>
         </div>
@@ -671,7 +675,7 @@ function App() {
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <GitCompare size={17} />
+            <GitDiff size={18} weight={activeTab === 'diff' ? 'duotone' : 'regular'} />
             <span className="text-[10px] mt-0.5">Compare</span>
           </button>
 
@@ -683,7 +687,7 @@ function App() {
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Sparkles size={17} />
+            <Sparkle size={18} weight={activeTab === 'beautifier' ? 'duotone' : 'regular'} />
             <span className="text-[10px] mt-0.5">Beautify</span>
           </button>
 
@@ -695,7 +699,7 @@ function App() {
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Database size={17} />
+            <Database size={18} weight={activeTab === 'sql-compare' ? 'duotone' : 'regular'} />
             <span className="text-[10px] mt-0.5">SQL</span>
           </button>
 
@@ -707,7 +711,7 @@ function App() {
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Wrench size={17} />
+            <Wrench size={18} weight={activeTab === 'toolbox' ? 'duotone' : 'regular'} />
             <span className="text-[10px] mt-0.5">Toolbox</span>
           </button>
 
@@ -720,12 +724,13 @@ function App() {
             }`}
             title="More Tools"
           >
-            <MoreHorizontal size={17} />
+            <DotsThree size={18} weight="bold" />
             <span className="text-[10px] mt-0.5">More</span>
           </button>
         </nav>
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

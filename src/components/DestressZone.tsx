@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
-import { 
-  Coffee, 
-  Smile, 
-  Flame, 
+import {
+  Coffee,
+  Smiley,
+  Flame,
   Heart,
   Skull,
-  Zap
-} from 'lucide-react';
+  Lightning
+} from '@phosphor-icons/react';
+import { AnimatedIcon } from './AnimatedIcons';
 
 const PANIC_EXCUSES = [
   "It worked on my machine! 🤷‍♂️",
@@ -222,7 +223,7 @@ export default function DestressZone() {
       <div className="card p-5 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 text-center md:text-left">
           <div className="w-10 h-10 bg-[#ff6b00]/10 border border-[#ff6b00]/20 rounded-xl text-[#ff6b00] flex items-center justify-center shrink-0">
-            <Smile size={20} />
+            <AnimatedIcon icon={Smiley} size={20} weight="duotone" effect="bounce" />
           </div>
           <div>
             <h1 className="font-semibold text-base tracking-tight text-zinc-900 dark:text-white">
@@ -244,7 +245,7 @@ export default function DestressZone() {
         {/* 1. THE PANIC BUTTON */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Zap size={13} className="text-[#ff6b00]" />
+            <Lightning size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Excuse Generator</span>
           </div>
           
@@ -273,7 +274,7 @@ export default function DestressZone() {
         {/* 2. BUG BOSS BATTLER */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Skull size={13} className="text-[#ff6b00]" />
+            <Skull size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Legacy Bug Battler</span>
           </div>
 
@@ -289,7 +290,7 @@ export default function DestressZone() {
             }`}>
               <div className="flex items-center gap-2.5">
                 <div className={`p-2 rounded-lg border ${bossHp <= 0 ? 'bg-zinc-200 dark:bg-zinc-800 border-transparent text-zinc-400' : 'bg-[#ff6b00]/10 border-[#ff6b00]/20 text-[#ff6b00]'}`}>
-                  <Skull size={18} />
+                  <Skull size={18} weight="duotone" />
                 </div>
                 <div>
                   <span className={`text-xs font-semibold block ${bossHp <= 0 ? 'text-zinc-500 line-through' : 'text-zinc-900 dark:text-zinc-100'}`}>
@@ -345,7 +346,7 @@ export default function DestressZone() {
         {/* 3. PRODUCTIVITY CLICKER */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Coffee size={13} className="text-[#ff6b00]" />
+            <Coffee size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Productivity Clicker</span>
           </div>
 
@@ -406,7 +407,7 @@ export default function DestressZone() {
         {/* 4. HIGH-FIDELITY BUBBLE WRAP */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Smile size={13} className="text-[#ff6b00]" />
+            <Smiley size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Bubble Wrap</span>
           </div>
 
@@ -479,7 +480,7 @@ export default function DestressZone() {
         {/* 5. CODE INCINERATOR */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Flame size={13} className="text-[#ff6b00]" />
+            <Flame size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Code Incinerator</span>
           </div>
 
@@ -501,7 +502,7 @@ export default function DestressZone() {
               disabled={isBurning || !incineratedCode.trim()}
               className="btn-primary h-9 text-xs"
             >
-              <Flame size={13} className={isBurning ? "animate-pulse" : ""} />
+              <Flame size={13} weight={isBurning ? 'fill' : 'duotone'} className={isBurning ? "animate-pulse" : ""} />
               <span>{isBurning ? 'Vaporizing...' : 'Incinerate Code'}</span>
             </button>
 
@@ -516,7 +517,7 @@ export default function DestressZone() {
         {/* 6. SUPPORT CAFFEINE STATION */}
         <div className="card overflow-hidden flex flex-col p-0">
           <div className="h-10 px-4 dark-terminal-header text-xs font-medium flex items-center gap-2">
-            <Coffee size={13} className="text-[#ff6b00]" />
+            <Coffee size={13} weight="duotone" className="text-[#ff6b00]" />
             <span>Support VAPTechSol</span>
           </div>
 
@@ -573,7 +574,7 @@ export default function DestressZone() {
 
       <div className="text-center text-xs text-zinc-400 flex items-center justify-center gap-1.5 py-2">
         <span>Made with</span>
-        <Heart size={11} className="text-[#ff6b00] fill-[#ff6b00]" />
+        <Heart size={11} weight="fill" className="text-[#ff6b00]" />
         <span>for developers everywhere.</span>
       </div>
     </div>

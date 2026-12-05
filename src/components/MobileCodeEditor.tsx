@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Copy, Check, Upload, Trash2, ClipboardPaste } from 'lucide-react';
+import { UploadSimple, ClipboardText } from '@phosphor-icons/react';
+import { AnimatedCopyCheck, AnimatedTrash } from './AnimatedIcons';
 
 interface MobileCodeEditorProps {
   value: string;
@@ -115,12 +116,12 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
                 className="btn-terminal py-1 px-2 text-[11px]"
                 title="Paste from clipboard"
               >
-                <ClipboardPaste size={11} className="text-[#ff6b00]" />
+                <ClipboardText size={11} className="text-[#ff6b00]" />
                 <span>Paste</span>
               </button>
 
               <label className="btn-terminal py-1 px-2 text-[11px] cursor-pointer">
-                <Upload size={11} />
+                <UploadSimple size={11} />
                 <span>Upload</span>
                 <input
                   type="file"
@@ -136,7 +137,7 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
                 className="p-1 text-zinc-400 hover:text-rose-500 rounded"
                 title="Clear"
               >
-                <Trash2 size={12} />
+                <AnimatedTrash size={12} />
               </button>
             </>
           )}
@@ -148,7 +149,7 @@ export const MobileCodeEditor: React.FC<MobileCodeEditorProps> = ({
             className="btn-terminal py-1 px-2 text-[11px]"
             title="Copy all code"
           >
-            {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+            {<AnimatedCopyCheck copied={copied} size={11} />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { CaretLeft, CaretRight, Check } from '@phosphor-icons/react';
 import type { DetailedDiffResult } from '../utils/diffUtils';
 
 interface MobileDiffViewerProps {
@@ -50,7 +50,7 @@ export const MobileDiffViewer: React.FC<MobileDiffViewerProps> = ({
             disabled={hunks.length === 0}
             className="p-1 rounded-md bg-white dark:bg-white/[0.05] border border-zinc-200 dark:border-white/[0.08] disabled:opacity-30"
           >
-            <ChevronLeft size={13} />
+            <CaretLeft size={13} />
           </button>
           <span className="text-[10px] font-mono font-medium px-1.5 text-zinc-600 dark:text-zinc-300">
             {hunks.length > 0 ? `${activeHunkIndex + 1}/${hunks.length}` : '0/0'}
@@ -60,7 +60,7 @@ export const MobileDiffViewer: React.FC<MobileDiffViewerProps> = ({
             disabled={hunks.length === 0}
             className="p-1 rounded-md bg-white dark:bg-white/[0.05] border border-zinc-200 dark:border-white/[0.08] disabled:opacity-30"
           >
-            <ChevronRight size={13} />
+            <CaretRight size={13} />
           </button>
         </div>
       </div>
@@ -69,7 +69,7 @@ export const MobileDiffViewer: React.FC<MobileDiffViewerProps> = ({
       <div className="flex-1 min-h-0 overflow-auto p-2.5 font-mono text-[11px] leading-[18px] touch-scroll select-text">
         {isIdentical ? (
           <div className="flex flex-col items-center justify-center py-16 text-center text-emerald-600 dark:text-emerald-400 gap-2 font-sans">
-            <Check size={28} />
+            <Check size={28} weight="duotone" />
             <span className="font-semibold text-sm">Both files are identical</span>
             <span className="text-xs text-zinc-400">Zero differences detected.</span>
           </div>

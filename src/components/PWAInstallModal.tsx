@@ -1,5 +1,6 @@
 import React from 'react';
-import { Download, X, Share, PlusSquare, Smartphone, CheckCircle } from 'lucide-react';
+import { X, Export, PlusSquare, DeviceMobile, CheckCircle } from '@phosphor-icons/react';
+import { AnimatedDownload } from './AnimatedIcons';
 
 interface PWAInstallModalProps {
   isOpen: boolean;
@@ -53,15 +54,15 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
         {/* Features Checklist */}
         <div className="space-y-2 py-3 border-y border-zinc-200 dark:border-white/[0.08] text-xs">
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+            <CheckCircle size={14} weight="duotone" className="text-emerald-500 shrink-0" />
             <span>100% Offline Support — works without internet</span>
           </div>
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+            <CheckCircle size={14} weight="duotone" className="text-emerald-500 shrink-0" />
             <span>Fast native app launch &amp; home screen shortcut</span>
           </div>
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
-            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+            <CheckCircle size={14} weight="duotone" className="text-emerald-500 shrink-0" />
             <span>Zero cloud sync — code never leaves your device</span>
           </div>
         </div>
@@ -70,13 +71,13 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
         {isIOS && !canPromptDirectly ? (
           <div className="space-y-3 bg-zinc-50 dark:bg-white/[0.03] p-3.5 rounded-xl border border-zinc-200 dark:border-white/[0.08] text-xs">
             <div className="font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5">
-              <Smartphone size={14} className="text-[#ff6b00]" />
+              <DeviceMobile size={14} weight="duotone" className="text-[#ff6b00]" />
               <span>iOS Safari Installation</span>
             </div>
             <ol className="list-decimal list-inside space-y-1.5 text-zinc-600 dark:text-zinc-300">
               <li className="flex items-start gap-2">
                 <span className="font-semibold text-[#ff6b00]">1.</span>
-                <span>Tap the <strong className="inline-flex items-center gap-1 text-zinc-900 dark:text-white"><Share size={12} /> Share</strong> button in Safari toolbar.</span>
+                <span>Tap the <strong className="inline-flex items-center gap-1 text-zinc-900 dark:text-white"><Export size={12} /> Share</strong> button in Safari toolbar.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-semibold text-[#ff6b00]">2.</span>
@@ -103,7 +104,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
               }}
               className="flex-1 btn-primary h-9 px-4 text-xs"
             >
-              <Download size={14} />
+              <AnimatedDownload size={14} />
               <span>Install App</span>
             </button>
             <button

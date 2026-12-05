@@ -1,16 +1,18 @@
 import React, { useState, useMemo } from 'react';
 import Editor from '@monaco-editor/react';
 import { marked } from 'marked';
-import { 
-  Copy, 
-  Check, 
-  Trash2, 
-  Download, 
-  Columns, 
-  Eye, 
-  Code2, 
-  Sparkles
-} from 'lucide-react';
+import {
+  Check,
+  Columns,
+  Eye,
+  Code
+} from '@phosphor-icons/react';
+import {
+  AnimatedCopyCheck,
+  AnimatedDownload,
+  AnimatedSparkle,
+  AnimatedTrash
+} from './AnimatedIcons';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
 
@@ -178,7 +180,7 @@ ${renderedHtml}
               }`}
               title="Split View (Editor & Preview)"
             >
-              <Columns size={12} />
+              <Columns size={12} weight={viewMode === 'split' ? 'duotone' : 'regular'} />
               <span className="hidden sm:inline">Split</span>
             </button>
             <button
@@ -190,7 +192,7 @@ ${renderedHtml}
               }`}
               title="Editor Only"
             >
-              <Code2 size={12} />
+              <Code size={12} weight={viewMode === 'editor' ? 'duotone' : 'regular'} />
               <span className="hidden sm:inline">Editor</span>
             </button>
             <button
@@ -202,7 +204,7 @@ ${renderedHtml}
               }`}
               title="Preview Only"
             >
-              <Eye size={12} />
+              <Eye size={12} weight={viewMode === 'preview' ? 'duotone' : 'regular'} />
               <span className="hidden sm:inline">Preview</span>
             </button>
           </div>
@@ -223,7 +225,7 @@ ${renderedHtml}
             className="btn-ghost h-8 px-2.5 text-xs"
             title="Load Sample Document"
           >
-            <Sparkles size={13} className="text-[#ff6b00]" />
+            <AnimatedSparkle size={13} className="text-[#ff6b00]" />
             <span>Sample</span>
           </button>
 
@@ -232,7 +234,7 @@ ${renderedHtml}
             className="btn-ghost h-8 px-2.5 text-xs"
             title="Copy Raw Markdown"
           >
-            {copiedMd ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+            <AnimatedCopyCheck copied={copiedMd} size={13} />
             <span className="hidden sm:inline">{copiedMd ? 'Copied MD' : 'Copy MD'}</span>
           </button>
 
@@ -241,34 +243,34 @@ ${renderedHtml}
             className="btn-ghost h-8 px-2.5 text-xs"
             title="Copy Rendered HTML Code"
           >
-            {copiedHtml ? <Check size={13} className="text-emerald-500" /> : <Code2 size={13} />}
+            {copiedHtml ? <Check size={13} weight="bold" className="text-emerald-500" /> : <Code size={13} />}
             <span className="hidden sm:inline">{copiedHtml ? 'Copied HTML' : 'Copy HTML'}</span>
           </button>
 
           <button
             onClick={handleDownloadMd}
-            className="btn-secondary h-8 px-2.5 text-xs font-mono"
+            className="group btn-secondary h-8 px-2.5 text-xs font-mono"
             title="Download .md file"
           >
-            <Download size={12} />
+            <AnimatedDownload size={12} />
             <span>.md</span>
           </button>
 
           <button
             onClick={handleDownloadHtml}
-            className="btn-primary h-8 px-3 text-xs font-mono"
+            className="group btn-primary h-8 px-3 text-xs font-mono"
             title="Download .html file"
           >
-            <Download size={12} />
+            <AnimatedDownload size={12} />
             <span>.html</span>
           </button>
 
           <button
             onClick={() => handleContentChange('')}
-            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
+            className="group btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
             title="Clear All Text"
           >
-            <Trash2 size={13} />
+            <AnimatedTrash size={13} />
           </button>
         </div>
       </div>
@@ -279,7 +281,7 @@ ${renderedHtml}
           <div className={`card overflow-hidden flex flex-col min-h-0 p-0 ${viewMode === 'editor' ? 'md:col-span-2' : ''}`}>
             <div className="h-9 px-3.5 flex items-center justify-between border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] shrink-0">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <Code2 size={13} className="text-[#ff6b00]" />
+                <Code size={13} weight="duotone" className="text-[#ff6b00]" />
                 Markdown Input
               </span>
               <span className="text-[11px] font-mono text-zinc-400">
@@ -313,7 +315,7 @@ ${renderedHtml}
           <div className={`card overflow-hidden flex flex-col min-h-0 p-0 ${viewMode === 'preview' ? 'md:col-span-2' : ''}`}>
             <div className="h-9 px-3.5 flex items-center justify-between border-b border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-white/[0.02] shrink-0">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <Eye size={13} className="text-[#ff6b00]" />
+                <Eye size={13} weight="duotone" className="text-[#ff6b00]" />
                 Live Preview
               </span>
               <span className="text-[11px] text-zinc-400">

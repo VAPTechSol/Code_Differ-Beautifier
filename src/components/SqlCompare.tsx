@@ -3,24 +3,28 @@ import { DiffEditor } from '@monaco-editor/react';
 import { format } from 'sql-formatter';
 import { 
   Database,
-  Trash2, 
-  ArrowLeftRight, 
+  ArrowsLeftRight, 
   Copy, 
   Check, 
-  Sparkles, 
-  EyeOff,
+  EyeSlash,
   Sliders,
   SlidersHorizontal,
-  Share2,
-  Download,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  FileCode2,
-  Shield,
+  ShareNetwork,
+  CaretLeft,
+  CaretRight,
+  CaretDown,
+  FileCode,
   Columns,
   Rows
-} from 'lucide-react';
+} from '@phosphor-icons/react';
+import {
+  AnimatedCopyCheck,
+  AnimatedDownload,
+  AnimatedShield,
+  AnimatedSparkle,
+  AnimatedSwap,
+  AnimatedTrash
+} from './AnimatedIcons';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
 import ChangeInspector from './ChangeInspector';
@@ -528,7 +532,7 @@ export default function SqlCompare() {
               }`}
               title="Side-by-side Split View"
             >
-              <Columns size={12} />
+              <Columns size={12} weight={splitView ? 'duotone' : 'regular'} />
               <span>Split</span>
             </button>
             <button 
@@ -543,7 +547,7 @@ export default function SqlCompare() {
               }`}
               title="Unified Inline View"
             >
-              <Rows size={12} />
+              <Rows size={12} weight={!splitView ? 'duotone' : 'regular'} />
               <span>Unified</span>
             </button>
           </div>
@@ -555,14 +559,14 @@ export default function SqlCompare() {
               onClick={() => setOpenMenu(openMenu === 'options' ? null : 'options')}
               className={`btn-secondary h-8 px-2.5 text-xs ${openMenu === 'options' ? 'border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/[0.06]' : ''}`}
             >
-              <SlidersHorizontal size={12} className="text-zinc-500" />
+              <SlidersHorizontal size={12} weight="duotone" className="text-zinc-500" />
               <span>Options</span>
               {activeOptionCount > 0 && (
                 <span className="text-[10px] font-mono px-1.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
                   {activeOptionCount}
                 </span>
               )}
-              <ChevronDown size={11} className="text-zinc-400" />
+              <CaretDown size={11} className="text-zinc-400" />
             </button>
 
             {openMenu === 'options' && (
@@ -572,7 +576,7 @@ export default function SqlCompare() {
                   onClick={() => setStripComments(!stripComments)}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><EyeOff size={13} className="text-zinc-400" /> Strip Comments</span>
+                  <span className="flex items-center gap-2"><EyeSlash size={13} className="text-zinc-400" /> Strip Comments</span>
                   <span className={`w-2 h-2 rounded-full ${stripComments ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
                 </button>
                 <button
@@ -589,7 +593,7 @@ export default function SqlCompare() {
                   onClick={() => { setOpenMenu(null); setIsShieldModalOpen(true); }}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><Shield size={13} className="text-[#ff6b00]" /> Secret Shield</span>
+                  <span className="flex items-center gap-2"><AnimatedShield protectedCount={protectedSecrets.length} size={13} /> Secret Shield</span>
                   <span className="text-[10px] font-mono text-zinc-400">
                     {protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
                   </span>
@@ -602,7 +606,7 @@ export default function SqlCompare() {
             onClick={() => setShowAdvanced(!showAdvanced)}
             className={`btn-secondary h-8 px-2.5 text-xs ${showAdvanced ? 'bg-zinc-900 dark:bg-zinc-800 text-white border-transparent' : ''}`}
           >
-            <Sliders size={12} />
+            <Sliders size={12} weight={showAdvanced ? 'duotone' : 'regular'} />
             <span>Format Rules</span>
           </button>
         </div>
@@ -615,7 +619,7 @@ export default function SqlCompare() {
               className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Previous Difference (Shift + F7)"
             >
-              <ChevronLeft size={13} />
+              <CaretLeft size={13} />
             </button>
             <span className="text-[11px] font-mono font-medium px-1.5 text-zinc-600 dark:text-zinc-300">
               {hunks.length > 0 ? `${activeHunkIndex + 1}/${hunks.length}` : '0/0'}
@@ -626,7 +630,7 @@ export default function SqlCompare() {
               className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Next Difference (F7)"
             >
-              <ChevronRight size={13} />
+              <CaretRight size={13} />
             </button>
           </div>
 
@@ -635,7 +639,7 @@ export default function SqlCompare() {
             className="btn-secondary h-8 px-2.5 text-xs"
             title="Auto-format and clean original inputs"
           >
-            <Sparkles size={12} className="text-[#ff6b00]" />
+            <AnimatedSparkle size={12} className="text-[#ff6b00]" />
             <span>Format</span>
           </button>
 
@@ -644,7 +648,7 @@ export default function SqlCompare() {
             className="btn-ghost h-8 px-2.5 text-xs"
             title="Create shareable compressed URL link"
           >
-            <Share2 size={13} />
+            <ShareNetwork size={13} />
             <span className="hidden md:inline">Share</span>
           </button>
 
@@ -652,11 +656,11 @@ export default function SqlCompare() {
             <button
               type="button"
               onClick={() => setOpenMenu(openMenu === 'export' ? null : 'export')}
-              className={`btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
+              className={`group btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
             >
-              <Download size={13} />
+              <AnimatedDownload size={13} />
               <span className="hidden sm:inline">Export</span>
-              <ChevronDown size={11} className="text-zinc-400" />
+              <CaretDown size={11} className="text-zinc-400" />
             </button>
 
             {openMenu === 'export' && (
@@ -674,15 +678,15 @@ export default function SqlCompare() {
                   onClick={() => { handleExportHtml(); setOpenMenu(null); }}
                   className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <FileCode2 size={13} className="text-[#ff6b00]" />
+                  <FileCode size={13} weight="duotone" className="text-[#ff6b00]" />
                   <span>HTML SQL Report</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { handleDownloadPatch(); setOpenMenu(null); }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  className="group w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <Download size={13} className="text-zinc-400" />
+                  <AnimatedDownload size={13} className="text-zinc-400" />
                   <span>Download .patch</span>
                 </button>
               </div>
@@ -691,18 +695,18 @@ export default function SqlCompare() {
 
           <button
             onClick={handleSwap}
-            className="btn-ghost h-8 w-8 p-0"
+            className="group btn-ghost h-8 w-8 p-0"
             title="Swap Panels"
           >
-            <ArrowLeftRight size={13} />
+            <AnimatedSwap size={13} />
           </button>
           
           <button
             onClick={handleClear}
-            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
+            className="group btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
             title="Clear All"
           >
-            <Trash2 size={13} />
+            <AnimatedTrash size={13} />
           </button>
 
           <button
@@ -710,7 +714,7 @@ export default function SqlCompare() {
             className="btn-primary h-8 px-3 text-xs ml-0.5"
             title="Inspect What Changed in SQL"
           >
-            <Sparkles size={13} />
+            <AnimatedSparkle size={13} />
             <span>Inspect ({hunks.length})</span>
           </button>
         </div>
@@ -776,7 +780,7 @@ export default function SqlCompare() {
 
           <div className="p-3 rounded-xl bg-zinc-50/50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] flex flex-col gap-1.5">
             <span className="font-semibold text-[11px] text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles size={12} className="text-[#ff6b00]" />
+              <AnimatedSparkle size={12} className="text-[#ff6b00]" />
               Redgate Normalization
             </span>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -820,7 +824,7 @@ export default function SqlCompare() {
                   : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
-              <ArrowLeftRight size={13} />
+              <ArrowsLeftRight size={13} />
               <span>Diff ({hunks.length})</span>
             </button>
           </div>
@@ -879,14 +883,14 @@ export default function SqlCompare() {
           <div className="h-9 px-3.5 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <Database size={13} className="text-zinc-400" />
+                <Database size={13} weight="duotone" className="text-zinc-400" />
                 Original SQL
               </span>
               <button 
                 onClick={() => copyToClipboard(displayOriginal, setCopiedOriginal)} 
                 className="btn-terminal"
               >
-                {copiedOriginal ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                <AnimatedCopyCheck copied={copiedOriginal} size={11} />
                 <span>{copiedOriginal ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -907,13 +911,13 @@ export default function SqlCompare() {
                   protectedSecrets.length > 0 ? 'text-[#ff6b00]' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
                 }`}
               >
-                <Shield size={11} />
+                <AnimatedShield protectedCount={protectedSecrets.length} size={11} />
                 <span>{protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'Shield ON' : 'Shield OFF')}</span>
               </button>
               <span className="text-zinc-300 dark:text-zinc-700 hidden xl:inline">•</span>
               <span className="hidden xl:inline-flex items-center gap-1 text-zinc-500">
                 {isIdentical ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Identical</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} weight="bold" /> Identical</span>
                 ) : (
                   <span>{hunks.length} {hunks.length === 1 ? 'change' : 'changes'}</span>
                 )}
@@ -925,11 +929,11 @@ export default function SqlCompare() {
                 onClick={() => copyToClipboard(displayModified, setCopiedModified)} 
                 className="btn-terminal"
               >
-                {copiedModified ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                <AnimatedCopyCheck copied={copiedModified} size={11} />
                 <span>{copiedModified ? 'Copied' : 'Copy'}</span>
               </button>
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <Database size={13} className="text-[#ff6b00]" />
+                <Database size={13} weight="duotone" className="text-[#ff6b00]" />
                 Modified SQL
               </span>
             </div>

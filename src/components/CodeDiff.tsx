@@ -1,31 +1,35 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { DiffEditor } from '@monaco-editor/react';
-import { 
-  Columns, 
-  Rows, 
-  Upload, 
-  Trash2, 
-  ArrowLeftRight, 
-  Copy, 
-  Check, 
+import {
+  Columns,
+  Rows,
+  UploadSimple,
   FileText,
-  Share2,
-  Download,
-  EyeOff,
-  WrapText,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
+  ShareNetwork,
+  EyeSlash,
+  TextAlignLeft,
+  CaretLeft,
+  CaretRight,
+  CaretDown,
   FolderOpen,
-  Type,
-  FileCode2,
-  Shield,
+  TextAa,
+  FileCode,
   SlidersHorizontal,
-  ArrowDownAZ,
-  ArrowLeftToLine,
-  ArrowRightToLine
-} from 'lucide-react';
+  SortAscending,
+  ArrowLineLeft,
+  ArrowLineRight,
+  Check,
+  ArrowsLeftRight,
+  Copy
+} from '@phosphor-icons/react';
+import {
+  AnimatedCopyCheck,
+  AnimatedDownload,
+  AnimatedShield,
+  AnimatedSparkle,
+  AnimatedSwap,
+  AnimatedTrash
+} from './AnimatedIcons';
 import { useTheme } from '../context/ThemeContext';
 import EditorSkeleton from './EditorSkeleton';
 import ChangeInspector from './ChangeInspector';
@@ -708,7 +712,7 @@ export default function CodeDiff() {
           </select>
 
           <div className="relative flex items-center">
-            <FolderOpen size={13} className="text-[#ff6b00] absolute left-2.5 pointer-events-none z-10" />
+            <FolderOpen size={13} weight="duotone" className="text-[#ff6b00] absolute left-2.5 pointer-events-none z-10" />
             <select
               defaultValue=""
               onChange={(e) => {
@@ -741,7 +745,7 @@ export default function CodeDiff() {
               }`}
               title="Side-by-side Split View"
             >
-              <Columns size={12} />
+              <Columns size={12} weight={splitView ? 'duotone' : 'regular'} />
               <span>Split</span>
             </button>
             <button 
@@ -756,7 +760,7 @@ export default function CodeDiff() {
               }`}
               title="Unified Inline View"
             >
-              <Rows size={12} />
+              <Rows size={12} weight={!splitView ? 'duotone' : 'regular'} />
               <span>Unified</span>
             </button>
           </div>
@@ -769,14 +773,14 @@ export default function CodeDiff() {
               className={`btn-secondary h-8 px-2.5 text-xs ${openMenu === 'options' ? 'border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/[0.06]' : ''}`}
               title="Diff & Editor Options"
             >
-              <SlidersHorizontal size={12} className="text-zinc-500" />
+              <SlidersHorizontal size={12} weight="duotone" className="text-zinc-500" />
               <span>Options</span>
               {activeOptionCount > 0 && (
                 <span className="text-[10px] font-mono px-1.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
                   {activeOptionCount}
                 </span>
               )}
-              <ChevronDown size={11} className="text-zinc-400" />
+              <CaretDown size={11} className="text-zinc-400" />
             </button>
 
             {openMenu === 'options' && (
@@ -786,7 +790,7 @@ export default function CodeDiff() {
                   onClick={() => setIgnoreWhitespace(!ignoreWhitespace)}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><EyeOff size={13} className="text-zinc-400" /> Ignore Whitespace</span>
+                  <span className="flex items-center gap-2"><EyeSlash size={13} className="text-zinc-400" /> Ignore Whitespace</span>
                   <span className={`w-2 h-2 rounded-full ${ignoreWhitespace ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
                 </button>
                 <button
@@ -794,7 +798,7 @@ export default function CodeDiff() {
                   onClick={() => setIgnoreCase(!ignoreCase)}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><Type size={13} className="text-zinc-400" /> Ignore Case</span>
+                  <span className="flex items-center gap-2"><TextAa size={13} className="text-zinc-400" /> Ignore Case</span>
                   <span className={`w-2 h-2 rounded-full ${ignoreCase ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
                 </button>
                 <button
@@ -802,7 +806,7 @@ export default function CodeDiff() {
                   onClick={() => setWordWrap(!wordWrap)}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><WrapText size={13} className="text-zinc-400" /> Word Wrap</span>
+                  <span className="flex items-center gap-2"><TextAlignLeft size={13} className="text-zinc-400" /> Word Wrap</span>
                   <span className={`w-2 h-2 rounded-full ${wordWrap ? 'bg-[#ff6b00]' : 'bg-zinc-200 dark:bg-zinc-700'}`} />
                 </button>
                 <button
@@ -810,7 +814,7 @@ export default function CodeDiff() {
                   onClick={() => { handleNormalizeJson(); setOpenMenu(null); }}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><ArrowDownAZ size={13} className="text-[#ff6b00]" /> Sort JSON Keys</span>
+                  <span className="flex items-center gap-2"><SortAscending size={13} weight="duotone" className="text-[#ff6b00]" /> Sort JSON Keys</span>
                   <span className="text-[10px] font-mono text-zinc-400">Semantic</span>
                 </button>
                 <div className="my-1 border-t border-zinc-100 dark:border-white/[0.06]" />
@@ -819,7 +823,7 @@ export default function CodeDiff() {
                   onClick={() => { setOpenMenu(null); setIsShieldModalOpen(true); }}
                   className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2"><Shield size={13} className="text-[#ff6b00]" /> Secret Shield</span>
+                  <span className="flex items-center gap-2"><AnimatedShield protectedCount={protectedSecrets.length} size={13} /> Secret Shield</span>
                   <span className="text-[10px] font-mono text-zinc-400">
                     {protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'ON' : 'OFF')}
                   </span>
@@ -839,7 +843,7 @@ export default function CodeDiff() {
               className="h-full px-1.5 text-zinc-500 hover:text-[#ff6b00] disabled:opacity-30 cursor-pointer"
               title="Accept Modified change into Original (←)"
             >
-              <ArrowLeftToLine size={12} />
+              <ArrowLineLeft size={12} />
             </button>
             <div className="h-3.5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
             <button
@@ -848,7 +852,7 @@ export default function CodeDiff() {
               className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Previous Difference (Shift + F7)"
             >
-              <ChevronLeft size={13} />
+              <CaretLeft size={13} />
             </button>
             <span className="text-[11px] font-mono font-medium px-1.5 text-zinc-600 dark:text-zinc-300">
               {hunks.length > 0 ? `${Math.min(activeHunkIndex + 1, hunks.length)}/${hunks.length}` : '0/0'}
@@ -859,7 +863,7 @@ export default function CodeDiff() {
               className="h-full px-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-white disabled:opacity-30 cursor-pointer"
               title="Next Difference (F7)"
             >
-              <ChevronRight size={13} />
+              <CaretRight size={13} />
             </button>
             <div className="h-3.5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
             <button
@@ -868,7 +872,7 @@ export default function CodeDiff() {
               className="h-full px-1.5 text-zinc-500 hover:text-[#ff6b00] disabled:opacity-30 cursor-pointer"
               title="Apply Original change into Modified (→)"
             >
-              <ArrowRightToLine size={12} />
+              <ArrowLineRight size={12} />
             </button>
           </div>
 
@@ -878,7 +882,7 @@ export default function CodeDiff() {
               className="btn-secondary h-8 px-2.5 text-xs"
               title="Sort JSON keys alphabetically & format both panels"
             >
-              <ArrowDownAZ size={13} className="text-[#ff6b00]" />
+              <SortAscending size={13} weight="duotone" className="text-[#ff6b00]" />
               <span className="hidden md:inline">Sort JSON</span>
             </button>
           )}
@@ -888,7 +892,7 @@ export default function CodeDiff() {
             className="btn-ghost h-8 px-2.5 text-xs"
             title="Copy shareable compressed URL link"
           >
-            <Share2 size={13} />
+            <ShareNetwork size={13} />
             <span className="hidden md:inline">Share</span>
           </button>
 
@@ -897,12 +901,12 @@ export default function CodeDiff() {
             <button
               type="button"
               onClick={() => setOpenMenu(openMenu === 'export' ? null : 'export')}
-              className={`btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
+              className={`group btn-ghost h-8 px-2.5 text-xs ${openMenu === 'export' ? 'bg-zinc-200/70 dark:bg-white/[0.06] text-zinc-900 dark:text-white' : ''}`}
               title="Export Diff"
             >
-              <Download size={13} />
+              <AnimatedDownload size={13} />
               <span className="hidden sm:inline">Export</span>
-              <ChevronDown size={11} className="text-zinc-400" />
+              <CaretDown size={11} className="text-zinc-400" />
             </button>
 
             {openMenu === 'export' && (
@@ -920,15 +924,15 @@ export default function CodeDiff() {
                   onClick={() => { handleExportHtml(); setOpenMenu(null); }}
                   className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <FileCode2 size={13} className="text-[#ff6b00]" />
+                  <FileCode size={13} weight="duotone" className="text-[#ff6b00]" />
                   <span>HTML Diff Report</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { handleDownloadPatch(); setOpenMenu(null); }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  className="group w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <Download size={13} className="text-zinc-400" />
+                  <AnimatedDownload size={13} className="text-zinc-400" />
                   <span>Download .patch</span>
                 </button>
               </div>
@@ -937,18 +941,18 @@ export default function CodeDiff() {
 
           <button
             onClick={handleSwap}
-            className="btn-ghost h-8 w-8 p-0"
+            className="group btn-ghost h-8 w-8 p-0"
             title="Swap Panels"
           >
-            <ArrowLeftRight size={13} />
+            <AnimatedSwap size={13} />
           </button>
           
           <button
             onClick={handleClear}
-            className="btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
+            className="group btn-ghost h-8 w-8 p-0 text-zinc-400 hover:text-rose-600"
             title="Clear All"
           >
-            <Trash2 size={13} />
+            <AnimatedTrash size={13} />
           </button>
 
           <button
@@ -956,7 +960,7 @@ export default function CodeDiff() {
             className="btn-primary h-8 px-3 text-xs ml-0.5"
             title="Open Detailed What Changed Inspector"
           >
-            <Sparkles size={13} />
+            <AnimatedSparkle size={13} />
             <span>Inspect ({hunks.length})</span>
           </button>
         </div>
@@ -996,7 +1000,7 @@ export default function CodeDiff() {
                   : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
-              <ArrowLeftRight size={13} />
+              <ArrowsLeftRight size={13} />
               <span>Diff ({hunks.length})</span>
             </button>
           </div>
@@ -1059,12 +1063,12 @@ export default function CodeDiff() {
             {/* Left: Original actions */}
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <FileText size={13} className="text-zinc-400" />
+                <FileText size={13} weight="duotone" className="text-zinc-400" />
                 Original
               </span>
               <div className="flex items-center gap-0.5 ml-1">
                 <label className="btn-terminal cursor-pointer">
-                  <Upload size={11} />
+                  <UploadSimple size={11} />
                   <span>Upload</span>
                   <input 
                     type="file" 
@@ -1077,7 +1081,7 @@ export default function CodeDiff() {
                   onClick={() => copyToClipboard(originalCode, setCopiedOriginal, 'Original code copied')} 
                   className="btn-terminal"
                 >
-                  {copiedOriginal ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copiedOriginal} size={11} />
                   <span>{copiedOriginal ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -1102,13 +1106,13 @@ export default function CodeDiff() {
                 }`}
                 title="Secret Shield settings"
               >
-                <Shield size={11} />
+                <AnimatedShield protectedCount={protectedSecrets.length} size={11} />
                 <span>{protectedSecrets.length > 0 ? `${protectedSecrets.length} masked` : (autoMaskSecrets ? 'Shield ON' : 'Shield OFF')}</span>
               </button>
               <span className="text-zinc-300 dark:text-zinc-700 hidden xl:inline">•</span>
               <span className="hidden xl:inline-flex items-center gap-1 text-zinc-500">
                 {isIdentical ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Identical</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} weight="bold" /> Identical</span>
                 ) : (
                   <span>{hunks.length} {hunks.length === 1 ? 'change' : 'changes'}</span>
                 )}
@@ -1119,7 +1123,7 @@ export default function CodeDiff() {
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-0.5 mr-1">
                 <label className="btn-terminal cursor-pointer">
-                  <Upload size={11} />
+                  <UploadSimple size={11} />
                   <span>Upload</span>
                   <input 
                     type="file" 
@@ -1132,12 +1136,12 @@ export default function CodeDiff() {
                   onClick={() => copyToClipboard(modifiedCode, setCopiedModified, 'Modified code copied')} 
                   className="btn-terminal"
                 >
-                  {copiedModified ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                  <AnimatedCopyCheck copied={copiedModified} size={11} />
                   <span>{copiedModified ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
-                <FileText size={13} className="text-[#ff6b00]" />
+                <FileText size={13} weight="duotone" className="text-[#ff6b00]" />
                 Modified
               </span>
             </div>
