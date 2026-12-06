@@ -10,11 +10,11 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og-preview.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
       manifest: {
-        name: 'Align Studio | Precision Code Compare & Beautifier',
+        name: 'Align Studio — Code Diff, Visual QA, Design Studio & Dev Utilities',
         short_name: 'Align Studio',
-        description: 'Precision Code Comparison, SQL Formatting, Beautifier & Offline Developer Toolbox',
+        description: 'Client-side Code Diff, Visual Screenshot Diff, Design Studio, HTML/CSS Live Preview, SQL Compare, Mermaid Diagrams & 16 Offline Dev Tools',
         theme_color: '#ff6b00',
         background_color: '#ffffff',
         display: 'standalone',
@@ -44,33 +44,34 @@ export default defineConfig({
             name: 'Code Compare',
             short_name: 'Compare',
             description: 'Compare code differences side-by-side or unified',
-            url: '/#diff',
+            url: '/code-compare',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
           },
           {
             name: 'Beautifier',
             short_name: 'Beautifier',
             description: 'Format and beautify JS, SQL, HTML, CSS, JSON',
-            url: '/#beautifier',
+            url: '/beautifier',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
           },
           {
-            name: 'SQL Compare',
-            short_name: 'SQL Compare',
-            description: 'Compare SQL queries with Redgate formatting',
-            url: '/#sql-compare',
+            name: 'Design Studio',
+            short_name: 'Design',
+            description: 'Colors & WCAG Contrast, Shadows, Gradients & SVG Optimizer',
+            url: '/design-studio',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
           },
           {
             name: 'Dev Toolbox',
             short_name: 'Toolbox',
-            description: 'Offline JSON, Regex, Base64, Hashes & JWT utilities',
-            url: '/#toolbox',
+            description: '16 Offline JSON, .env, cURL, TS/Zod, Regex & JWT utilities',
+            url: '/dev-toolbox',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
           }
         ]
       },
       workbox: {
+        navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {

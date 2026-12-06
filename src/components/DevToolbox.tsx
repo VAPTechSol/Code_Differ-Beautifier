@@ -11,6 +11,7 @@ import {
   MagicWand
 } from '@phosphor-icons/react';
 import { TOOLBOX_ITEMS, type ToolCategory } from '../constants/toolboxItems';
+import { DevExtraPanels, DEFAULT_ENV_LEFT, DEFAULT_CURL } from './DevExtraPanels';
 import {
   AnimatedCopyCheck,
   AnimatedDownload,
@@ -103,6 +104,8 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
 
   // Cron Expression Parser States
   const [cronExpr, setCronExpr] = useState<string>('*/15 * * * *');
+  const [envLeftText, setEnvLeftText] = useState<string>(DEFAULT_ENV_LEFT);
+  const [curlCmdText, setCurlCmdText] = useState<string>(DEFAULT_CURL);
 
   const copyToClipboard = (text: string) => {
     if (!text) return;
@@ -688,6 +691,20 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
       const clip = (await navigator.clipboard.readText()).trim();
       if (!clip) {
         setStatusMsg('Clipboard is empty');
+        return;
+      }
+
+      if (/^curl\s+/i.test(clip)) {
+        selectTool('curl');
+        setCurlCmdText(clip);
+        setStatusMsg('Detected cURL command from clipboard');
+        return;
+      }
+
+      if (/^(?:export\s+)?[A-Z0-9_]{2,}=.+(\r?\n|$)/.test(clip) && clip.includes('=')) {
+        selectTool('env');
+        setEnvLeftText(clip);
+        setStatusMsg('Detected .env variables from clipboard');
         return;
       }
 
@@ -1328,6 +1345,14 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
             </div>
           )}
         </div>
+      ) : activeTool === 'env' || activeTool === 'curl' || activeTool === 'schema' ? (
+        <DevExtraPanels
+          tool={activeTool}
+          envLeft={envLeftText}
+          onEnvLeftChange={setEnvLeftText}
+          curlInput={curlCmdText}
+          onCurlInputChange={setCurlCmdText}
+        />
       ) : activeTool === 'scratchpad' ? (
         /* Scratchpad Full View */
         <div className="card flex-1 min-h-0 flex flex-col overflow-hidden p-0">

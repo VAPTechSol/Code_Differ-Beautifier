@@ -23,14 +23,26 @@ import {
   X,
   Fingerprint,
   Clock,
-  CalendarDots
+  CalendarDots,
+  Images,
+  FlowArrow,
+  Palette,
+  SquareHalf,
+  Gradient,
+  FileSvg,
+  GridFour,
+  ListChecks,
+  TerminalWindow,
+  CodeBlock,
+  Browser,
+  RocketLaunch
 } from '@phosphor-icons/react';
 
 export interface CommandItem {
   id: string;
   title: string;
   subtitle?: string;
-  category: 'Tools' | 'Dev Toolbox' | 'Actions' | 'Languages';
+  category: 'Tools' | 'Design Studio' | 'Dev Toolbox' | 'Actions' | 'Languages';
   icon: Icon;
   action: () => void;
   keywords?: string[];
@@ -41,6 +53,8 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigateTab: (tabId: string) => void;
   onNavigateToolbox?: (toolId: string) => void;
+  onNavigateDesign?: (toolId: string) => void;
+  onOpenWhatsNew?: () => void;
   onToggleTheme: () => void;
   currentTheme: 'light' | 'dark';
 }
@@ -50,6 +64,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onClose,
   onNavigateTab,
   onNavigateToolbox,
+  onNavigateDesign,
+  onOpenWhatsNew,
   onToggleTheme,
   currentTheme
 }) => {
@@ -96,6 +112,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       keywords: ['compare', 'diff', 'code', 'merge', 'git']
     },
     {
+      id: 'tab-image-diff',
+      title: 'Visual / Image Diff',
+      subtitle: 'Compare UI screenshots with slider, onion-skin & pixel delta',
+      category: 'Tools',
+      icon: Images,
+      action: () => { onNavigateTab('image-diff'); onClose(); },
+      keywords: ['image', 'visual', 'screenshot', 'figma', 'qa', 'pixel', 'diff']
+    },
+    {
       id: 'tab-sql',
       title: 'SQL Compare',
       subtitle: 'Smart dialect comparisons and Redgate formatters',
@@ -123,6 +148,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       keywords: ['markdown', 'md', 'preview', 'readme', 'documentation']
     },
     {
+      id: 'tab-html-css',
+      title: 'HTML & CSS Live Preview',
+      subtitle: 'Live responsive HTML + CSS sandbox with Desktop/Tablet/Mobile viewports',
+      category: 'Tools',
+      icon: Browser,
+      action: () => { onNavigateTab('html-css'); onClose(); },
+      keywords: ['html', 'css', 'preview', 'live', 'codepen', 'sandbox', 'responsive', 'browser']
+    },
+    {
+      id: 'tab-diagrams',
+      title: 'Mermaid Diagrams',
+      subtitle: 'Live flowcharts, sequence, ER schemas & SVG export',
+      category: 'Tools',
+      icon: FlowArrow,
+      action: () => { onNavigateTab('diagrams'); onClose(); },
+      keywords: ['mermaid', 'diagram', 'flowchart', 'sequence', 'er', 'architecture']
+    },
+    {
       id: 'tab-toolbox',
       title: 'Dev Toolbox',
       subtitle: 'Multi-purpose offline developer utility collection',
@@ -148,6 +191,53 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: Lightbulb,
       action: () => { onNavigateTab('feature-request'); onClose(); },
       keywords: ['request', 'feature', 'suggest', 'suggestion', 'feedback', 'mail', 'email', 'vaptechsol']
+    },
+
+    // Design Studio
+    {
+      id: 'design-colors',
+      title: 'Colors & WCAG Contrast',
+      subtitle: '10-step Tailwind shade scale & AA/AAA contrast checker',
+      category: 'Design Studio',
+      icon: Palette,
+      action: () => { onNavigateTab('design'); onNavigateDesign?.('colors'); onClose(); },
+      keywords: ['color', 'palette', 'tailwind', 'contrast', 'wcag', 'shades']
+    },
+    {
+      id: 'design-shadows',
+      title: 'Shadows & Glassmorphism Lab',
+      subtitle: 'Multi-layer box shadow, backdrop blur & radius builder',
+      category: 'Design Studio',
+      icon: SquareHalf,
+      action: () => { onNavigateTab('design'); onNavigateDesign?.('shadows'); onClose(); },
+      keywords: ['shadow', 'glass', 'glassmorphism', 'blur', 'elevation', 'css']
+    },
+    {
+      id: 'design-gradients',
+      title: 'CSS Gradient Studio',
+      subtitle: 'Linear, radial & conic gradients with CSS/Tailwind output',
+      category: 'Design Studio',
+      icon: Gradient,
+      action: () => { onNavigateTab('design'); onNavigateDesign?.('gradients'); onClose(); },
+      keywords: ['gradient', 'linear', 'radial', 'conic', 'mesh', 'background']
+    },
+    {
+      id: 'design-svg',
+      title: 'SVG Optimizer & JSX',
+      subtitle: 'Preview, minify SVG & convert directly to React JSX',
+      category: 'Design Studio',
+      icon: FileSvg,
+      action: () => { onNavigateTab('design'); onNavigateDesign?.('svg'); onClose(); },
+      keywords: ['svg', 'optimize', 'minify', 'jsx', 'react', 'icon', 'vector']
+    },
+    {
+      id: 'design-layout',
+      title: 'Layout & Fluid Typography',
+      subtitle: 'Flexbox/Grid playground & clamp() responsive font generator',
+      category: 'Design Studio',
+      icon: GridFour,
+      action: () => { onNavigateTab('design'); onNavigateDesign?.('layout'); onClose(); },
+      keywords: ['grid', 'flex', 'flexbox', 'layout', 'typography', 'clamp', 'rem']
     },
 
     // Dev Toolbox Sub-tools
@@ -308,6 +398,45 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       keywords: ['case', 'camel', 'kebab', 'snake', 'pascal']
     },
     {
+      id: 'tool-env',
+      title: '.env & Config Compare',
+      subtitle: 'Compare environment variables with Secret Shield masking',
+      category: 'Dev Toolbox',
+      icon: ListChecks,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('env');
+        onClose();
+      },
+      keywords: ['env', 'dotenv', 'config', 'variables', 'secrets', 'diff']
+    },
+    {
+      id: 'tool-curl',
+      title: 'cURL Converter & HTTP Codes',
+      subtitle: 'Convert cURL to Fetch, Axios & Python + status cheatsheet',
+      category: 'Dev Toolbox',
+      icon: TerminalWindow,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('curl');
+        onClose();
+      },
+      keywords: ['curl', 'fetch', 'axios', 'http', 'api', 'requests']
+    },
+    {
+      id: 'tool-schema',
+      title: 'JSON → TS / Zod & Mock Data',
+      subtitle: 'Infer TypeScript/Zod schemas & generate JSON/CSV mock rows',
+      category: 'Dev Toolbox',
+      icon: CodeBlock,
+      action: () => {
+        onNavigateTab('toolbox');
+        onNavigateToolbox?.('schema');
+        onClose();
+      },
+      keywords: ['typescript', 'zod', 'schema', 'mock', 'csv', 'json', 'types']
+    },
+    {
       id: 'tool-scratchpad',
       title: 'Offline Scratchpad',
       subtitle: 'Auto-saved local note repository',
@@ -322,6 +451,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
 
     // Actions
+    {
+      id: 'action-whats-new',
+      title: "What's New in Align Studio v2.0.0",
+      subtitle: 'Interactive personalized release tour tailored to your role',
+      category: 'Actions',
+      icon: RocketLaunch,
+      action: () => {
+        onClose();
+        onOpenWhatsNew?.();
+      },
+      keywords: ['whats new', 'release', 'changelog', 'updates', 'v2', 'tour', 'features']
+    },
     {
       id: 'action-shield',
       title: 'Secret Shield Protection',

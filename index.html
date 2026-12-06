@@ -6,7 +6,29 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ff6b00" />
-    <meta name="description" content="Align Studio: Precision Code Comparison, SQL Formatting, Beautifier &amp; Offline Developer Toolbox" />
+    <title>Align Studio — Online Code Diff, Visual Screenshot Diff, Design Studio, HTML/CSS Preview &amp; Dev Utilities</title>
+    <meta name="description" content="Free all-in-one browser workspace for developers, designers, and QA teams. Compare code, JSON, SQL, .env configs, and UI screenshots; generate Tailwind color scales &amp; WCAG contrast, shadows, gradients, SVG to React JSX; preview HTML/CSS and Mermaid diagrams—100% client-side with Secret Shield." />
+    <meta name="keywords" content="code diff online, json diff sort keys, visual image diff, screenshot pixel diff, design studio css, tailwind color shade generator, wcag contrast checker, svg optimizer react jsx, html css live preview, mermaid diagram editor, env diff tool, curl to fetch converter, json to typescript zod, mock data generator, sql compare, code beautifier, jwt inspector, cron parser, offline dev tools, align studio, vaptechsol" />
+    <meta name="author" content="VAPTechSol" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="application-name" content="Align Studio" />
+
+    <!-- Open Graph / Social Search Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Align Studio by VAPTechSol" />
+    <meta property="og:title" content="Align Studio v2.0.0 — Code Diff, Visual QA, Design Studio &amp; 16 Dev Utilities" />
+    <meta property="og:description" content="Compare code, SQL, .env files, and screenshots locally. Built-in WCAG contrast &amp; CSS labs, SVG to JSX optimizer, HTML/CSS live sandbox, Mermaid diagrams, and 16 offline dev tools." />
+    <meta property="og:image" content="/og-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="560" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Align Studio v2.0.0 — Code Diff, Visual QA &amp; Design Studio" />
+    <meta name="twitter:description" content="100% client-side workspace: Code &amp; Visual Pixel Diff, 5 CSS/Design Labs, HTML/CSS Live Preview, Mermaid Diagrams &amp; 16 Dev Utilities." />
+    <meta name="twitter:image" content="/og-preview.png" />
+
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Align Studio" />
@@ -14,7 +36,64 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Align Studio | Precision Code Compare &amp; Beautifier</title>
+
+    <!-- Google Rich Results Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Align Studio",
+            "alternateName": "Align Studio v2.0.0",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any (Web / Offline PWA)",
+            "softwareVersion": "2.0.0",
+            "description": "Free client-side workspace for Code Diff, Visual Screenshot Pixel Diff, SQL Compare, Code Beautifier, Markdown Studio, HTML/CSS Live Preview, Mermaid Diagrams, Design Studio (Colors/WCAG, Shadows/Glass, Gradients, SVG Optimizer, Flex/Grid), and 16 Developer & QA Utilities.",
+            "featureList": [
+              "Monaco Code Diff with Drag & Drop, JSON Key-Sort, Hunk Merge & Secret Shield",
+              "Visual Screenshot Diff with Split Slider, Onion Skin & Pixel Match Highlight",
+              "Design Studio: Tailwind Shade Scale, WCAG AA/AAA Contrast, Box Shadow & Glassmorphism, CSS Gradients, SVG Optimizer & React JSX, Flex/Grid & Fluid Typography",
+              "HTML & CSS Live Preview with Desktop, Tablet and Mobile Viewports",
+              "Mermaid Diagram Studio for Flowcharts, Sequence, ER & State Charts",
+              "SQL Compare with Dialect Normalization and Redgate Formatting",
+              "16 Dev Utilities: .env Compare, cURL Converter, JSON to TypeScript/Zod & Mock Data, UUID/ULID, Timestamp, Cron Parser, Regex Lab, JWT Inspector, Hash & Compression"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "creator": {
+              "@type": "Organization",
+              "name": "VAPTechSol",
+              "url": "https://www.vaptechsol.com/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is Align Studio free and does it work offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Align Studio is 100% free, runs completely client-side inside your browser with Secret Shield token masking, and installs as an offline-capable PWA."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What tools are included in Align Studio v2.0.0 for Designers and QA Engineers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Align Studio v2.0.0 includes a 5-tool Design Studio (Colors & WCAG Contrast, Shadows & Glassmorphism, CSS Gradients, SVG to React JSX Optimizer, Layout & clamp() Typography), an HTML & CSS responsive live preview, Visual Screenshot Pixel Diff, .env Compare, Mock JSON/CSV Data Generator, and API/cURL tools."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
     <script>
       // Synchronously set initial theme (Premium White default) to prevent flash
@@ -45,13 +124,21 @@
         align-items: center;
         justify-content: center;
         background-color: #f8f9fb;
+        background-image:
+          radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.11), transparent 58%),
+          radial-gradient(#e4e4e7 1px, transparent 1px);
+        background-size: 100% 100%, 18px 18px;
         color: #18181b;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s ease;
+        transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.35s ease, transform 0.35s ease;
       }
 
       html.dark #app-splash-loader {
         background-color: #09090b;
+        background-image:
+          radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.15), transparent 58%),
+          radial-gradient(#1f2028 1px, transparent 1px);
+        background-size: 100% 100%, 18px 18px;
         color: #f4f4f5;
       }
 
@@ -60,38 +147,71 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1.25rem;
-        padding: 2rem 2.75rem;
-        border-radius: 1rem;
-        background: rgba(255, 255, 255, 0.92);
+        gap: 1.15rem;
+        padding: 2.25rem 2.75rem 2rem;
+        border-radius: 1.5rem;
+        background: rgba(255, 255, 255, 0.94);
         border: 1px solid #e4e4e7;
-        box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.08);
-        backdrop-filter: blur(12px);
+        box-shadow: 0 24px 60px -18px rgba(24, 24, 27, 0.12), 0 0 0 1px rgba(255, 107, 0, 0.05);
+        backdrop-filter: blur(16px);
+        max-width: 92vw;
+        animation: splash-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
 
       html.dark .splash-box {
-        background: rgba(24, 24, 27, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.65);
+        background: rgba(17, 18, 22, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 107, 0, 0.08);
+      }
+
+      @keyframes splash-card-in {
+        from { opacity: 0; transform: translateY(10px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .splash-orbit-wrap {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .splash-orbit-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        border: 2px solid transparent;
+        border-top-color: #ff6b00;
+        border-right-color: rgba(255, 107, 0, 0.35);
+        animation: splash-spin 1.6s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+      }
+
+      .splash-orbit-glow {
+        position: absolute;
+        inset: -6px;
+        border-radius: 26px;
+        background: radial-gradient(circle, rgba(255, 107, 0, 0.25) 0%, transparent 70%);
+        animation: splash-pulse 1.8s ease-in-out infinite;
+      }
+
+      @keyframes splash-spin {
+        to { transform: rotate(360deg); }
       }
 
       .splash-logo-wrap {
         position: relative;
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
-        border: 1px solid rgba(255, 107, 0, 0.35);
-        box-shadow: 0 8px 20px -6px rgba(255, 107, 0, 0.35);
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
+        border: 1px solid rgba(255, 107, 0, 0.45);
+        box-shadow: 0 10px 24px -6px rgba(255, 107, 0, 0.4);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-      }
-
-      html.dark .splash-logo-wrap {
-        background: linear-gradient(135deg, #141417 0%, #1f1f23 100%);
-        border: 1px solid rgba(255, 107, 0, 0.3);
       }
 
       .splash-laser-beam {
@@ -100,38 +220,68 @@
         left: -100%;
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.35), transparent);
-        animation: splash-laser-sweep 2s infinite ease-in-out;
+        background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.45), transparent);
+        animation: splash-laser-sweep 1.8s infinite ease-in-out;
       }
 
       @keyframes splash-laser-sweep {
         0% { left: -100%; }
-        50%, 100% { left: 100%; }
+        55%, 100% { left: 100%; }
       }
 
       .splash-title {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
       }
 
       .splash-badge {
-        font-size: 0.65rem;
+        font-size: 0.68rem;
         font-family: 'JetBrains Mono', monospace;
-        font-weight: 600;
-        color: #ff6b00;
-        background: rgba(255, 107, 0, 0.1);
-        border: 1px solid rgba(255, 107, 0, 0.22);
-        padding: 0.125rem 0.45rem;
+        font-weight: 700;
+        color: #ffffff;
+        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
+        padding: 0.16rem 0.55rem;
         border-radius: 9999px;
+        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.32);
+      }
+
+      .splash-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.35rem;
+        max-width: 280px;
+      }
+
+      .splash-chip {
+        font-size: 0.64rem;
+        font-weight: 600;
+        padding: 0.18rem 0.5rem;
+        border-radius: 9999px;
+        background: #f4f4f5;
+        border: 1px solid #e4e4e7;
+        color: #52525b;
+      }
+
+      html.dark .splash-chip {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.09);
+        color: #a1a1aa;
+      }
+
+      .splash-chip.hi {
+        color: #ea580c;
+        background: rgba(255, 107, 0, 0.09);
+        border-color: rgba(255, 107, 0, 0.25);
       }
 
       .splash-progress-track {
-        width: 180px;
-        height: 3px;
+        width: 220px;
+        height: 4px;
         background: rgba(0, 0, 0, 0.06);
         border-radius: 9999px;
         overflow: hidden;
@@ -146,64 +296,81 @@
         position: absolute;
         top: 0;
         height: 100%;
-        width: 40%;
-        background: linear-gradient(90deg, #ff6b00, #ff944d);
+        width: 45%;
+        background: linear-gradient(90deg, #ff6b00, #fb923c, #f43f5e);
         border-radius: 9999px;
-        animation: splash-indeterminate 1.4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        animation: splash-indeterminate 1.25s infinite cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       @keyframes splash-indeterminate {
-        0% { left: -40%; width: 30%; }
-        50% { left: 30%; width: 50%; }
+        0% { left: -45%; width: 35%; }
+        50% { left: 28%; width: 55%; }
         100% { left: 100%; width: 30%; }
       }
 
       .splash-status {
-        font-size: 0.725rem;
-        color: #71717a;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #52525b;
         display: flex;
         align-items: center;
         gap: 0.45rem;
       }
 
+      html.dark .splash-status {
+        color: #a1a1aa;
+      }
+
       .splash-dot {
-        width: 6px;
-        height: 6px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background-color: #ff6b00;
         animation: splash-pulse 1.2s infinite ease-in-out;
       }
 
       @keyframes splash-pulse {
-        0%, 100% { opacity: 0.4; transform: scale(0.8); }
+        0%, 100% { opacity: 0.45; transform: scale(0.85); }
         50% { opacity: 1; transform: scale(1.2); }
       }
 
       #app-splash-loader.loaded {
         opacity: 0;
         visibility: hidden;
+        transform: scale(1.02);
         pointer-events: none;
       }
     </style>
   </head>
   <body>
-    <!-- Instant Pre-Hydration Branded Splash Loader -->
+    <!-- Instant Pre-Hydration Branded v2.0.0 Launch Splash Loader -->
     <div id="app-splash-loader">
       <div class="splash-box">
-        <div class="splash-logo-wrap">
-          <div class="splash-laser-beam"></div>
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" stroke-width="2" stroke-dasharray="2 2" />
-            <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" stroke-width="2.5" />
-            <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="#ffffff" stroke-width="2.5" />
-            <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="#ffffff" stroke-width="2.5" />
-            <circle cx="12" cy="12" r="2.2" fill="#ff6b00" stroke="#ffffff" stroke-width="1" />
-          </svg>
+        <div class="splash-orbit-wrap">
+          <div class="splash-orbit-glow"></div>
+          <div class="splash-orbit-ring"></div>
+          <div class="splash-logo-wrap">
+            <div class="splash-laser-beam"></div>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" stroke-width="2" stroke-dasharray="2 2" />
+              <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" stroke-width="2.5" />
+              <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="12" cy="12" r="2.2" fill="#ff6b00" stroke="#ffffff" stroke-width="1" />
+            </svg>
+          </div>
         </div>
 
         <div class="splash-title">
-          <span>Align</span>
-          <span class="splash-badge">Studio</span>
+          <span>Align Studio</span>
+          <span class="splash-badge">v2.0.0</span>
+        </div>
+
+        <div class="splash-chips">
+          <span class="splash-chip hi">Design Studio</span>
+          <span class="splash-chip hi">Visual Diff</span>
+          <span class="splash-chip">HTML / CSS Live</span>
+          <span class="splash-chip">16 Dev Tools</span>
         </div>
 
         <div class="splash-progress-track">
@@ -212,12 +379,27 @@
 
         <div class="splash-status">
           <span class="splash-dot"></span>
-          <span>Aligning Precision Engine...</span>
+          <span>Preparing your v2.0.0 workspace...</span>
         </div>
       </div>
     </div>
 
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:860px;margin:40px auto;padding:24px;font-family:sans-serif;line-height:1.6;">
+        <h1>Align Studio v2.0.0 — Code Compare, Design Studio, Visual QA &amp; 16 Dev Utilities</h1>
+        <p>Built by VAPTechSol. 100% client-side developer, designer, and QA workspace with Secret Shield token protection.</p>
+        <h2>Core Workspaces</h2>
+        <ul>
+          <li><strong>Code Compare:</strong> Split &amp; inline Monaco diff, drag &amp; drop files, semantic JSON key-sort, hunk merge, HTML &amp; patch export.</li>
+          <li><strong>Visual Diff:</strong> Compare UI screenshots via Split Slider, Side-by-Side, Onion Skin, and Pixel Diff Highlight.</li>
+          <li><strong>Design Studio:</strong> Colors &amp; WCAG AA/AAA Contrast Checker, Box-Shadows &amp; Glassmorphism, CSS Gradients, SVG Optimizer &amp; React JSX Converter, Flex/Grid &amp; clamp() Typography.</li>
+          <li><strong>HTML / CSS Live Preview:</strong> Dual HTML &amp; CSS editors with Desktop, Tablet, and Mobile viewports.</li>
+          <li><strong>Mermaid Diagrams, SQL Compare, Beautifier &amp; Markdown Studio.</strong></li>
+          <li><strong>16 Dev Utilities:</strong> .env Compare, cURL to Fetch/Axios/Python, JSON to TypeScript/Zod &amp; Mock Data Generator, UUID/ULID, Timestamp, Cron Parser, Regex Lab, JSON Studio, JWT Inspector, Base64, Gzip, URL Encode, Case Convert &amp; SHA Hashes.</li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
     <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="vaptechsol" data-description="Support me on Buy me a coffee!" data-message="" data-color="#ff6b00" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
   </body>

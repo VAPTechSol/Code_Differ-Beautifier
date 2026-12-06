@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   GitDiff,
+  Images,
   Database,
   Sparkle,
   Wrench,
@@ -16,7 +17,10 @@ import {
   DotsThree,
   ShieldCheck,
   Eye,
-  CaretDown
+  CaretDown,
+  FlowArrow,
+  Browser,
+  RocketLaunch
 } from '@phosphor-icons/react';
 import {
   AnimatedIcon,
@@ -24,22 +28,43 @@ import {
   AnimatedSearch
 } from './components/AnimatedIcons';
 import CodeDiff from './components/CodeDiff';
+import ImageDiff from './components/ImageDiff';
 import SqlCompare from './components/SqlCompare';
 import Beautifier from './components/Beautifier';
 import MarkdownStudio from './components/MarkdownStudio';
+import HtmlCssPreview from './components/HtmlCssPreview';
+import DesignStudio from './components/DesignStudio';
 import DevToolbox from './components/DevToolbox';
+import EditorSkeleton from './components/EditorSkeleton';
 import { TOOLBOX_ITEMS, type ToolCategory } from './constants/toolboxItems';
+import { DESIGN_ITEMS, type DesignToolId } from './constants/designItems';
 import DestressZone from './components/DestressZone';
 import FeatureRequest from './components/FeatureRequest';
 import CommandPalette from './components/CommandPalette';
 import { PWAInstallModal } from './components/PWAInstallModal';
+import { WhatsNewModal, type LaunchTarget } from './components/WhatsNewModal';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { useVisitorCount } from './hooks/useVisitorCount';
+import { useDocumentSeo } from './hooks/useDocumentSeo';
+import { resolveRouteFromLocation } from './utils/seoRoutes';
 import { useTheme } from './context/ThemeContext';
 import './App.css';
 import { VERSION } from './version';
 
-type Tab = 'diff' | 'sql-compare' | 'beautifier' | 'markdown' | 'toolbox' | 'destress' | 'feature-request';
+const DiagramStudio = lazy(() => import('./components/DiagramStudio'));
+
+type Tab =
+  | 'diff'
+  | 'image-diff'
+  | 'sql-compare'
+  | 'beautifier'
+  | 'markdown'
+  | 'html-css'
+  | 'diagrams'
+  | 'design'
+  | 'toolbox'
+  | 'destress'
+  | 'feature-request';
 
 function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const dim = size === 'sm' ? 'w-7 h-7 rounded-lg' : 'w-8 h-8 rounded-xl';
@@ -69,16 +94,55 @@ function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('diff');
+  const [initialRoute] = useState(() => resolveRouteFromLocation());
+  const [activeTab, setActiveTab] = useState<Tab>(initialRoute.tab);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [designExpanded, setDesignExpanded] = useState(true);
   const [utilitiesExpanded, setUtilitiesExpanded] = useState(true);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
-  const [toolboxInitialTool, setToolboxInitialTool] = useState<ToolCategory>('json');
+  const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
+  const [designInitialTool, setDesignInitialTool] = useState<DesignToolId>(initialRoute.designTool);
+  const [toolboxInitialTool, setToolboxInitialTool] = useState<ToolCategory>(initialRoute.toolboxTool);
   const { theme, toggleTheme } = useTheme();
   const { isInstallable, canPromptDirectly, isInstalled, isIOS, installApp } = usePWAInstall();
   const visitorCount = useVisitorCount();
+  const activeSeo = useDocumentSeo(activeTab, designInitialTool, toolboxInitialTool);
+
+  // Sync browser back/forward navigation with active workspace
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = resolveRouteFromLocation();
+      setActiveTab(next.tab);
+      setDesignInitialTool(next.designTool);
+      setToolboxInitialTool(next.toolboxTool);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Auto-show personalized "What's New" modal once per major version after splash finishes
+  useEffect(() => {
+    const seen = localStorage.getItem('align-studio-seen-version');
+    if (seen === VERSION) return;
+    const timer = setTimeout(() => {
+      setIsWhatsNewOpen(true);
+    }, 650);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleCloseWhatsNew = () => {
+    localStorage.setItem('align-studio-seen-version', VERSION);
+    setIsWhatsNewOpen(false);
+  };
+
+  const handleLaunchFromWhatsNew = (target: LaunchTarget) => {
+    if (target.designTool) setDesignInitialTool(target.designTool);
+    if (target.toolboxTool) setToolboxInitialTool(target.toolboxTool as ToolCategory);
+    setActiveTab(target.tab);
+    setIsMobileMenuOpen(false);
+  };
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Palette
   useEffect(() => {
@@ -94,9 +158,12 @@ function App() {
 
   const primaryNavItems = [
     { id: 'diff' as Tab, label: 'Code Compare', icon: GitDiff, description: 'Side-by-side & inline code diffs' },
+    { id: 'image-diff' as Tab, label: 'Visual Diff', icon: Images, description: 'Screenshot slider & pixel compare' },
     { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Dialect-aware SQL query diffs' },
     { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkle, description: 'Format JS, TS, HTML, CSS, JSON & SQL' },
-    { id: 'markdown' as Tab, label: 'Markdown Studio', icon: BookOpen, description: 'Dual-pane markdown editor & export' }
+    { id: 'markdown' as Tab, label: 'Markdown Studio', icon: BookOpen, description: 'Dual-pane markdown editor & export' },
+    { id: 'html-css' as Tab, label: 'HTML / CSS Preview', icon: Browser, description: 'Live responsive HTML & CSS sandbox' },
+    { id: 'diagrams' as Tab, label: 'Mermaid Diagrams', icon: FlowArrow, description: 'Live flowcharts, sequence & ER diagrams' }
   ];
 
   const secondaryNavItems = [
@@ -106,6 +173,10 @@ function App() {
 
   const handleNavigateToolbox = (toolId: string) => {
     setToolboxInitialTool(toolId as ToolCategory);
+  };
+
+  const handleNavigateDesign = (toolId: string) => {
+    setDesignInitialTool(toolId as DesignToolId);
   };
 
   const handleTabSelect = (tab: Tab) => {
@@ -119,6 +190,12 @@ function App() {
     setIsMobileMenuOpen(false);
   };
 
+  const handleDesignSelect = (toolId: DesignToolId) => {
+    setDesignInitialTool(toolId);
+    setActiveTab('design');
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <MotionConfig reducedMotion="user">
     <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)] font-sans">
@@ -128,8 +205,17 @@ function App() {
         onClose={() => setIsCommandPaletteOpen(false)}
         onNavigateTab={(tab) => setActiveTab(tab as Tab)}
         onNavigateToolbox={handleNavigateToolbox}
+        onNavigateDesign={handleNavigateDesign}
+        onOpenWhatsNew={() => setIsWhatsNewOpen(true)}
         onToggleTheme={toggleTheme}
         currentTheme={theme}
+      />
+
+      {/* Personalized "What's New" Animated Experience */}
+      <WhatsNewModal
+        isOpen={isWhatsNewOpen}
+        onClose={handleCloseWhatsNew}
+        onLaunchFeature={handleLaunchFromWhatsNew}
       />
 
       {/* PWA Install Modal */}
@@ -257,6 +343,33 @@ function App() {
           })}
 
           <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Design Studio ({DESIGN_ITEMS.length})
+          </span>
+          <div className="grid grid-cols-2 gap-1.5 px-1">
+            {DESIGN_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = activeTab === 'design' && designInitialTool === item.id;
+              const isLastOdd = idx === DESIGN_ITEMS.length - 1 && DESIGN_ITEMS.length % 2 === 1;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleDesignSelect(item.id)}
+                  className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-all ${
+                    isLastOdd ? 'col-span-2' : ''
+                  } ${
+                    isActive
+                      ? 'bg-[#ff6b00]/10 text-[#ff6b00] border border-[#ff6b00]/25 font-semibold'
+                      : 'text-zinc-700 dark:text-zinc-300 bg-zinc-50/70 dark:bg-white/[0.03] hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/70 dark:border-white/[0.06]'
+                  }`}
+                >
+                  <Icon size={14} className={isActive ? 'text-[#ff6b00] shrink-0' : 'text-zinc-400 dark:text-zinc-500 shrink-0'} />
+                  <span className="text-[12px] font-medium truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
             Dev Utilities ({TOOLBOX_ITEMS.length})
           </span>
           <div className="grid grid-cols-2 gap-1.5 px-1">
@@ -286,6 +399,24 @@ function App() {
           <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
             More
           </span>
+          <button
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              setIsWhatsNewOpen(true);
+            }}
+            className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-all bg-[#ff6b00]/8 border border-[#ff6b00]/25 text-[#ff6b00] hover:bg-[#ff6b00]/12 mb-0.5"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <RocketLaunch size={16} weight="duotone" className="text-[#ff6b00] shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[13px] font-semibold block truncate">What&rsquo;s New</span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                  v{VERSION} tour tailored for you
+                </span>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#ff6b00] text-white shrink-0">NEW</span>
+          </button>
           {secondaryNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -412,7 +543,7 @@ function App() {
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 px-2.5 py-2 flex flex-col gap-0.5 overflow-y-auto min-h-0">
+        <nav aria-label="Workspace and utility navigation" className="flex-1 px-2.5 py-2 flex flex-col gap-0.5 overflow-y-auto min-h-0">
           {!sidebarCollapsed && (
             <span className="px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Tools
@@ -449,6 +580,61 @@ function App() {
               </button>
             );
           })}
+
+          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
+
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setDesignExpanded(!designExpanded)}
+              className="w-full flex items-center justify-between px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
+            >
+              <span>Design Studio ({DESIGN_ITEMS.length})</span>
+              <CaretDown
+                size={12}
+                weight="bold"
+                className={`transition-transform duration-150 ${designExpanded ? 'rotate-0' : '-rotate-90'}`}
+              />
+            </button>
+          )}
+          {(sidebarCollapsed || designExpanded) && (
+            <div className={sidebarCollapsed ? 'flex flex-col gap-0.5' : 'grid grid-cols-2 gap-1'}>
+              {DESIGN_ITEMS.map((item, idx) => {
+                const Icon = item.icon;
+                const isActive = activeTab === 'design' && designInitialTool === item.id;
+                const isLastOdd = !sidebarCollapsed && idx === DESIGN_ITEMS.length - 1 && DESIGN_ITEMS.length % 2 === 1;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleDesignSelect(item.id)}
+                    className={`relative flex items-center gap-1.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+                      isLastOdd ? 'col-span-2' : ''
+                    } ${
+                      isActive
+                        ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
+                    } ${sidebarCollapsed ? 'h-8 justify-center px-0' : 'h-7.5 px-2'}`}
+                    title={sidebarCollapsed ? item.label : item.description}
+                  >
+                    <AnimatedIcon
+                      icon={Icon}
+                      size={14}
+                      active={isActive}
+                      effect="lift"
+                      className={
+                        isActive
+                          ? 'text-[#ff6b00] shrink-0'
+                          : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                      }
+                    />
+                    {!sidebarCollapsed && (
+                      <span className="text-[11.5px] truncate">{item.label}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
 
@@ -512,6 +698,31 @@ function App() {
               More
             </span>
           )}
+          <button
+            onClick={() => setIsWhatsNewOpen(true)}
+            className={`relative flex items-center justify-between h-8.5 rounded-lg transition-all duration-150 group cursor-pointer bg-[#ff6b00]/8 hover:bg-[#ff6b00]/14 text-zinc-900 dark:text-white border border-[#ff6b00]/20 mb-0.5 ${
+              sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
+            }`}
+            title="See What's New in Align Studio v2.0.0"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <AnimatedIcon
+                icon={RocketLaunch}
+                size={15}
+                active
+                effect="tilt"
+                className="text-[#ff6b00] shrink-0"
+              />
+              {!sidebarCollapsed && (
+                <span className="text-[13px] font-semibold truncate">What&rsquo;s New</span>
+              )}
+            </div>
+            {!sidebarCollapsed && (
+              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#ff6b00] text-white leading-none shrink-0">
+                v{VERSION}
+              </span>
+            )}
+          </button>
           {secondaryNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -586,10 +797,14 @@ function App() {
       {/* Main Content Workspace Viewport */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-[var(--bg-app)] relative min-w-0">
         {/* Main Workspace Display Area */}
-        <main className="content-pane relative z-10 flex-1 overflow-hidden p-2.5 sm:p-4 md:px-6 md:py-4 min-h-0 flex flex-col">
+        <main aria-label={activeSeo.h1} className="content-pane relative z-10 flex-1 overflow-hidden p-2.5 sm:p-4 md:px-6 md:py-4 min-h-0 flex flex-col">
+          <h1 className="sr-only">{activeSeo.h1}</h1>
           <div className="max-w-[1680px] mx-auto w-full flex-1 flex flex-col min-h-0">
             <div className={activeTab === 'diff' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <CodeDiff />
+            </div>
+            <div className={activeTab === 'image-diff' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
+              <ImageDiff />
             </div>
             <div className={activeTab === 'sql-compare' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <SqlCompare />
@@ -599,6 +814,19 @@ function App() {
             </div>
             <div className={activeTab === 'markdown' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <MarkdownStudio />
+            </div>
+            <div className={activeTab === 'html-css' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
+              <HtmlCssPreview />
+            </div>
+            {activeTab === 'diagrams' && (
+              <div className="flex flex-col flex-1 min-h-0 animate-tab-switch">
+                <Suspense fallback={<EditorSkeleton label="Loading Mermaid Diagram Studio..." />}>
+                  <DiagramStudio />
+                </Suspense>
+              </div>
+            )}
+            <div className={activeTab === 'design' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
+              <DesignStudio initialTool={designInitialTool} onToolChange={setDesignInitialTool} />
             </div>
             <div className={activeTab === 'toolbox' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <DevToolbox initialTool={toolboxInitialTool} onToolChange={setToolboxInitialTool} />
@@ -649,7 +877,15 @@ function App() {
                 <span className="text-zinc-300 dark:text-zinc-700">•</span>
               </>
             )}
-            <span className="font-mono text-[10px] text-zinc-400">v{VERSION}</span>
+            <button
+              type="button"
+              onClick={() => setIsWhatsNewOpen(true)}
+              className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-500 hover:text-[#ff6b00] transition-colors cursor-pointer"
+              title="Open What's New in v2.0.0"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse" />
+              <span>v{VERSION}</span>
+            </button>
             <span className="text-zinc-300 dark:text-zinc-700">•</span>
             <span>
               Made with ❤️ by{' '}
@@ -718,7 +954,7 @@ function App() {
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              ['markdown', 'destress', 'feature-request'].includes(activeTab)
+              ['markdown', 'html-css', 'image-diff', 'diagrams', 'design', 'destress', 'feature-request'].includes(activeTab)
                 ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
