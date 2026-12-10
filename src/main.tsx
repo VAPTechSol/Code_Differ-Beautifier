@@ -24,7 +24,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// Gracefully dismiss the initial loading splash screen once React mounts
+// Gracefully dismiss the initial loading splash screen after 5 seconds
 requestAnimationFrame(() => {
   setTimeout(() => {
     const splashLoader = document.getElementById('app-splash-loader');
@@ -34,5 +34,5 @@ requestAnimationFrame(() => {
         splashLoader.remove();
       }, 400);
     }
-  }, 250);
+  }, 5000);
 });

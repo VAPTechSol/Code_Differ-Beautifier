@@ -814,8 +814,8 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
           </div>
         </div>
 
-        {/* Mobile Tab Pills (Desktop uses visible sidebar utilities) */}
-        <div className="flex md:hidden items-center gap-1 bg-zinc-100/80 dark:bg-white/[0.04] p-1 rounded-xl border border-zinc-200/80 dark:border-white/[0.07] overflow-x-auto scrollbar-none flex-nowrap w-full touch-scroll">
+        {/* Tool Switcher Pills (Desktop & Mobile) */}
+        <div className="flex items-center gap-1.5 bg-zinc-100/80 dark:bg-white/[0.03] p-1.5 rounded-xl border border-zinc-200/70 dark:border-white/[0.07] overflow-x-auto md:overflow-visible md:flex-wrap scrollbar-none flex-nowrap w-full touch-scroll">
           {TOOLBOX_ITEMS.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTool === tab.id;
@@ -826,13 +826,14 @@ export default function DevToolbox({ initialTool = 'json', onToolChange }: DevTo
                   selectTool(tab.id);
                   setStatusMsg('');
                 }}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-medium transition-all shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs border border-zinc-200/80 dark:border-white/10'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 border border-transparent'
+                    ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-2xs ring-1 ring-zinc-900/10 dark:ring-white/15'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-white/80 dark:hover:bg-white/[0.06]'
                 }`}
+                title={tab.description}
               >
-                <Icon size={13} className={isActive ? 'text-[#ff6b00]' : ''} />
+                <Icon size={13} weight={isActive ? 'duotone' : 'regular'} className={isActive ? 'text-[#ff6b00]' : ''} />
                 <span>{tab.label}</span>
               </button>
             );

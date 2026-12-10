@@ -123,91 +123,242 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background-color: #f8f9fb;
-        background-image:
-          radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.11), transparent 58%),
-          radial-gradient(#e4e4e7 1px, transparent 1px);
-        background-size: 100% 100%, 18px 18px;
-        color: #18181b;
+        overflow: hidden;
+        background-color: #fbfbfc;
+        color: #09090b;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.35s ease, transform 0.35s ease;
+        transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.38s ease, transform 0.38s ease;
       }
 
       html.dark #app-splash-loader {
-        background-color: #09090b;
-        background-image:
-          radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.15), transparent 58%),
-          radial-gradient(#1f2028 1px, transparent 1px);
-        background-size: 100% 100%, 18px 18px;
-        color: #f4f4f5;
+        background-color: #050507;
+        color: #fafafa;
       }
 
-      .splash-box {
+      /* Full-Screen Liquid Silk Aurora Backdrop */
+      .splash-backdrop-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(800px circle at 50% 42%, rgba(255, 107, 0, 0.09), transparent 65%),
+          radial-gradient(circle at 50% 50%, transparent 55%, rgba(15, 23, 42, 0.03) 100%);
+      }
+
+      html.dark .splash-backdrop-glow {
+        background:
+          radial-gradient(820px circle at 50% 42%, rgba(255, 107, 0, 0.14), transparent 62%),
+          radial-gradient(ellipse 90% 85% at 50% 50%, rgba(15, 16, 24, 0.4) 0%, rgba(5, 5, 7, 0.96) 100%);
+      }
+
+      .splash-silk-ribbon {
+        position: absolute;
+        width: 72vmax;
+        height: 72vmax;
+        top: 50%;
+        left: 50%;
+        border-radius: 42% 58% 64% 36% / 48% 38% 62% 52%;
+        background: conic-gradient(
+          from 90deg at 50% 50%,
+          rgba(255, 107, 0, 0.16),
+          rgba(251, 146, 60, 0.12),
+          rgba(99, 102, 241, 0.09),
+          rgba(244, 63, 94, 0.08),
+          rgba(255, 107, 0, 0.16)
+        );
+        filter: blur(90px);
+        opacity: 0.72;
+        pointer-events: none;
+        animation: splash-silk-flow 11s ease-in-out infinite alternate;
+      }
+
+      html.dark .splash-silk-ribbon {
+        opacity: 0.55;
+      }
+
+      .splash-silk-ribbon.two {
+        width: 56vmax;
+        height: 56vmax;
+        border-radius: 58% 42% 38% 62% / 55% 62% 38% 45%;
+        background: conic-gradient(
+          from 220deg at 50% 50%,
+          rgba(255, 107, 0, 0.18),
+          rgba(251, 191, 36, 0.08),
+          rgba(139, 92, 246, 0.11),
+          rgba(255, 107, 0, 0.18)
+        );
+        animation: splash-silk-flow-reverse 9s ease-in-out infinite alternate;
+      }
+
+      @keyframes splash-silk-flow {
+        0% { transform: translate(-54%, -52%) rotate(0deg) scale(0.96); }
+        100% { transform: translate(-46%, -48%) rotate(38deg) scale(1.06); }
+      }
+
+      @keyframes splash-silk-flow-reverse {
+        0% { transform: translate(-46%, -50%) rotate(15deg) scale(1.04); }
+        100% { transform: translate(-54%, -54%) rotate(-28deg) scale(0.95); }
+      }
+
+      .splash-backdrop-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(to right, rgba(24, 24, 27, 0.03) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(24, 24, 27, 0.03) 1px, transparent 1px);
+        background-size: 44px 44px;
+        -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.85) 0%, transparent 56%);
+        mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.85) 0%, transparent 56%);
+      }
+
+      html.dark .splash-backdrop-grid {
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      }
+
+      .splash-stage {
         position: relative;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1.15rem;
-        padding: 2.25rem 2.75rem 2rem;
-        border-radius: 1.5rem;
-        background: rgba(255, 255, 255, 0.94);
-        border: 1px solid #e4e4e7;
-        box-shadow: 0 24px 60px -18px rgba(24, 24, 27, 0.12), 0 0 0 1px rgba(255, 107, 0, 0.05);
-        backdrop-filter: blur(16px);
-        max-width: 92vw;
-        animation: splash-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        gap: 1.35rem;
+        animation: splash-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
 
-      html.dark .splash-box {
-        background: rgba(17, 18, 22, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 107, 0, 0.08);
-      }
-
-      @keyframes splash-card-in {
-        from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      @keyframes splash-enter {
+        from { opacity: 0; transform: translateY(10px) scale(0.975); }
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
 
-      .splash-orbit-wrap {
+      /* Sculptural Glass Plinth */
+      .splash-emblem-stage {
         position: relative;
-        width: 72px;
-        height: 72px;
+        width: 96px;
+        height: 96px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
 
-      .splash-orbit-ring {
+      .splash-aura {
         position: absolute;
-        inset: 0;
+        inset: 6px;
+        border-radius: 28px;
+        background: radial-gradient(circle, rgba(255, 107, 0, 0.28) 0%, transparent 72%);
+        filter: blur(12px);
+        animation: splash-breathe 2.6s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes splash-breathe {
+        0%, 100% { opacity: 0.65; transform: scale(0.94); }
+        50% { opacity: 1; transform: scale(1.06); }
+      }
+
+      .splash-plinth {
+        position: relative;
+        padding: 10px;
         border-radius: 22px;
-        border: 2px solid transparent;
-        border-top-color: #ff6b00;
-        border-right-color: rgba(255, 107, 0, 0.35);
-        animation: splash-spin 1.6s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 244, 245, 0.7) 100%);
+        border: 1px solid rgba(24, 24, 27, 0.08);
+        box-shadow:
+          0 20px 44px -16px rgba(15, 23, 42, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        animation: splash-plinth-float 3.4s ease-in-out infinite;
+        overflow: hidden;
       }
 
-      .splash-orbit-glow {
+      .splash-plinth::before {
+        content: '';
         position: absolute;
-        inset: -6px;
-        border-radius: 26px;
-        background: radial-gradient(circle, rgba(255, 107, 0, 0.25) 0%, transparent 70%);
-        animation: splash-pulse 1.8s ease-in-out infinite;
+        inset: -50%;
+        background: conic-gradient(from 0deg, transparent 0%, rgba(255, 107, 0, 0.45) 14%, transparent 28%, transparent 100%);
+        animation: splash-plinth-spin 4.2s linear infinite;
+        pointer-events: none;
       }
 
-      @keyframes splash-spin {
+      .splash-plinth::after {
+        content: '';
+        position: absolute;
+        inset: 1.5px;
+        border-radius: 20.5px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 244, 245, 0.85) 100%);
+        pointer-events: none;
+      }
+
+      @keyframes splash-plinth-spin {
         to { transform: rotate(360deg); }
       }
 
+      @keyframes splash-plinth-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+      }
+
+      html.dark .splash-plinth {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow:
+          0 24px 52px -16px rgba(0, 0, 0, 0.8),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+
+      html.dark .splash-plinth::after {
+        background: linear-gradient(180deg, rgba(24, 25, 31, 0.96) 0%, rgba(15, 16, 20, 0.96) 100%);
+      }
+
+      /* Velvet Film Grain & Cursor Magnetic Light */
+      .splash-grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      .splash-cursor-light {
+        position: absolute;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 107, 0, 0.14) 0%, rgba(251, 146, 60, 0.04) 45%, transparent 70%);
+        transform: translate(-50%, -50%);
+        left: 50%;
+        top: 50%;
+        filter: blur(28px);
+        transition: left 0.25s ease-out, top 0.25s ease-out;
+      }
+
+      .splash-reticle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-color: rgba(255, 107, 0, 0.55);
+        border-style: solid;
+        border-width: 0;
+        pointer-events: none;
+      }
+      .splash-reticle.tl { top: 4px; left: 4px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 3px; }
+      .splash-reticle.tr { top: 4px; right: 4px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 3px; }
+      .splash-reticle.bl { bottom: 4px; left: 4px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 3px; }
+      .splash-reticle.br { bottom: 4px; right: 4px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 3px; }
+
       .splash-logo-wrap {
         position: relative;
+        z-index: 1;
         width: 56px;
         height: 56px;
-        border-radius: 16px;
-        background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
-        border: 1px solid rgba(255, 107, 0, 0.45);
-        box-shadow: 0 10px 24px -6px rgba(255, 107, 0, 0.4);
+        border-radius: 15px;
+        background: linear-gradient(155deg, #18181b 0%, #09090b 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow:
+          0 12px 24px -8px rgba(255, 107, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -216,173 +367,576 @@
 
       .splash-laser-beam {
         position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.45), transparent);
-        animation: splash-laser-sweep 1.8s infinite ease-in-out;
+        top: -20%;
+        left: -120%;
+        width: 85%;
+        height: 140%;
+        transform: skewX(-18deg);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), rgba(255, 107, 0, 0.3), transparent);
+        animation: splash-laser-sweep 2.1s infinite ease-in-out;
       }
 
       @keyframes splash-laser-sweep {
-        0% { left: -100%; }
-        55%, 100% { left: 100%; }
+        0% { left: -120%; }
+        55%, 100% { left: 135%; }
+      }
+
+      .splash-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
       }
 
       .splash-title {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        font-size: 1.25rem;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-      }
-
-      .splash-badge {
-        font-size: 0.68rem;
-        font-family: 'JetBrains Mono', monospace;
+        gap: 0.55rem;
+        font-size: 1.42rem;
         font-weight: 700;
-        color: #ffffff;
-        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
-        padding: 0.16rem 0.55rem;
-        border-radius: 9999px;
-        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.32);
+        letter-spacing: -0.03em;
       }
 
-      .splash-chips {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.35rem;
-        max-width: 280px;
+      .splash-title-text {
+        background: linear-gradient(110deg, #09090b 32%, #ff6b00 48%, #09090b 64%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: splash-focus-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, splash-text-sheen 3.2s ease-in-out 0.6s infinite;
       }
 
-      .splash-chip {
-        font-size: 0.64rem;
-        font-weight: 600;
-        padding: 0.18rem 0.5rem;
-        border-radius: 9999px;
-        background: #f4f4f5;
-        border: 1px solid #e4e4e7;
-        color: #52525b;
+      html.dark .splash-title-text {
+        background: linear-gradient(110deg, #fafafa 32%, #fb923c 48%, #fafafa 64%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
 
-      html.dark .splash-chip {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.09);
+      @keyframes splash-focus-in {
+        from { opacity: 0; filter: blur(8px); letter-spacing: 0.04em; transform: translateY(4px); }
+        to { opacity: 1; filter: blur(0); letter-spacing: -0.03em; transform: translateY(0); }
+      }
+
+      @keyframes splash-text-sheen {
+        0% { background-position: 100% 50%; }
+        55%, 100% { background-position: -100% 50%; }
+      }
+
+      .splash-subtitle {
+        font-size: 0.8rem;
+        font-weight: 450;
+        color: #71717a;
+        letter-spacing: -0.005em;
+      }
+
+      html.dark .splash-subtitle {
         color: #a1a1aa;
-      }
-
-      .splash-chip.hi {
-        color: #ea580c;
-        background: rgba(255, 107, 0, 0.09);
-        border-color: rgba(255, 107, 0, 0.25);
       }
 
       .splash-progress-track {
         width: 220px;
-        height: 4px;
-        background: rgba(0, 0, 0, 0.06);
+        height: 3px;
+        background: rgba(24, 24, 27, 0.07);
         border-radius: 9999px;
         overflow: hidden;
         position: relative;
+        margin-top: 0.1rem;
       }
 
       html.dark .splash-progress-track {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.09);
       }
 
-      .splash-progress-bar {
-        position: absolute;
-        top: 0;
+      .splash-progress-fill {
+        position: relative;
         height: 100%;
-        width: 45%;
-        background: linear-gradient(90deg, #ff6b00, #fb923c, #f43f5e);
+        width: 0%;
+        background: linear-gradient(90deg, #ea580c 0%, #ff6b00 55%, #fb923c 100%);
+        box-shadow: 0 0 12px rgba(255, 107, 0, 0.45);
         border-radius: 9999px;
-        animation: splash-indeterminate 1.25s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        animation: splash-craft-fill 4.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        overflow: hidden;
       }
 
-      @keyframes splash-indeterminate {
-        0% { left: -45%; width: 35%; }
-        50% { left: 28%; width: 55%; }
-        100% { left: 100%; width: 30%; }
+      .splash-progress-fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        animation: splash-shimmer 1.2s infinite ease-in-out;
       }
 
-      .splash-status {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: #52525b;
+      @keyframes splash-craft-fill {
+        0% { width: 4%; }
+        22% { width: 28%; }
+        48% { width: 56%; }
+        74% { width: 82%; }
+        100% { width: 100%; }
+      }
+
+      @keyframes splash-shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+
+      /* Crafting Steps & Live Status */
+      .splash-craft-steps {
         display: flex;
         align-items: center;
-        gap: 0.45rem;
+        gap: 0.9rem;
+        margin-top: 0.1rem;
       }
 
-      html.dark .splash-status {
+      .splash-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: #a1a1aa;
+        transition: color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+      }
+
+      html.dark .splash-step {
+        color: #52525b;
+      }
+
+      .splash-step-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      }
+
+      .splash-step.active {
+        color: #18181b;
+      }
+
+      html.dark .splash-step.active {
+        color: #f4f4f5;
+      }
+
+      .splash-step.active .splash-step-dot {
+        background: #ff6b00;
+        box-shadow: 0 0 8px rgba(255, 107, 0, 0.8);
+        transform: scale(1.25);
+      }
+
+      .splash-step.done {
+        color: #71717a;
+      }
+
+      html.dark .splash-step.done {
         color: #a1a1aa;
       }
 
-      .splash-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background-color: #ff6b00;
-        animation: splash-pulse 1.2s infinite ease-in-out;
+      .splash-step.done .splash-step-dot {
+        background: #10b981;
+        box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
       }
 
-      @keyframes splash-pulse {
-        0%, 100% { opacity: 0.45; transform: scale(0.85); }
-        50% { opacity: 1; transform: scale(1.2); }
+      /* 3D Floating Bento Preview Cards */
+      .splash-bento-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+        perspective: 1100px;
+      }
+
+      @media (min-width: 860px) {
+        .splash-bento-layer {
+          display: block;
+        }
+      }
+
+      .splash-bento-card {
+        position: absolute;
+        width: 196px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(24, 24, 27, 0.07);
+        box-shadow: 0 20px 48px -18px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(18px);
+        opacity: 0.28;
+        transform: translateY(8px) scale(0.95);
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.5s ease, box-shadow 0.5s ease;
+      }
+
+      html.dark .splash-bento-card {
+        background: rgba(20, 21, 27, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .splash-bento-card.lit {
+        opacity: 0.96;
+        border-color: rgba(255, 107, 0, 0.32);
+        box-shadow: 0 24px 54px -16px rgba(255, 107, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+
+      html.dark .splash-bento-card.lit {
+        box-shadow: 0 24px 60px -16px rgba(255, 107, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .splash-bento-card.c1 { top: 21%; left: 10%; transform: rotateY(10deg) rotateX(4deg); animation: splash-card-drift-a 6.5s ease-in-out infinite; }
+      .splash-bento-card.c2 { top: 19%; right: 10%; transform: rotateY(-10deg) rotateX(4deg); animation: splash-card-drift-b 7.2s ease-in-out infinite; }
+      .splash-bento-card.c3 { bottom: 22%; left: 12%; transform: rotateY(8deg) rotateX(-4deg); animation: splash-card-drift-b 6.8s ease-in-out infinite; }
+      .splash-bento-card.c4 { bottom: 20%; right: 12%; transform: rotateY(-8deg) rotateX(-4deg); animation: splash-card-drift-a 7.5s ease-in-out infinite; }
+
+      @keyframes splash-card-drift-a {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 -7px; }
+      }
+      @keyframes splash-card-drift-b {
+        0%, 100% { translate: 0 -4px; }
+        50% { translate: 0 5px; }
+      }
+
+      .splash-bento-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #71717a;
+        margin-bottom: 8px;
+        letter-spacing: 0.02em;
+      }
+
+      html.dark .splash-bento-head { color: #a1a1aa; }
+
+      .splash-bento-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.58rem;
+        padding: 1px 6px;
+        border-radius: 9999px;
+        background: rgba(255, 107, 0, 0.12);
+        color: #ff6b00;
+      }
+
+      .splash-mini-line {
+        height: 6px;
+        border-radius: 4px;
+        margin-bottom: 5px;
+      }
+      .splash-mini-line.del { width: 78%; background: rgba(244, 63, 94, 0.25); animation: splash-diff-pulse 2.4s ease-in-out infinite; }
+      .splash-mini-line.add { width: 90%; background: rgba(16, 185, 129, 0.28); animation: splash-diff-pulse 2.4s ease-in-out 0.6s infinite; }
+      .splash-mini-line.muted { width: 62%; background: rgba(113, 113, 122, 0.16); margin-bottom: 0; }
+
+      @keyframes splash-diff-pulse {
+        0%, 100% { opacity: 0.75; transform: scaleX(1); transform-origin: left; }
+        50% { opacity: 1; transform: scaleX(1.04); transform-origin: left; }
+      }
+
+      .splash-mini-swatches {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .splash-mini-swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        animation: splash-swatch-pop 2.8s ease-in-out infinite;
+      }
+      .splash-mini-swatch:nth-child(2) { animation-delay: 0.3s; }
+      .splash-mini-swatch:nth-child(3) { animation-delay: 0.6s; }
+      .splash-mini-swatch:nth-child(4) { animation-delay: 0.9s; }
+
+      @keyframes splash-swatch-pop {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.09); }
+      }
+
+      .splash-mini-qa {
+        position: relative;
+        height: 24px;
+        border-radius: 7px;
+        background: linear-gradient(90deg, rgba(255, 107, 0, 0.18) 50%, rgba(99, 102, 241, 0.16) 50%);
+        border: 1px solid rgba(255, 107, 0, 0.22);
+        overflow: hidden;
+      }
+      .splash-mini-qa::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #ff6b00;
+        box-shadow: 0 0 8px #ff6b00;
+        animation: splash-qa-slide 2.8s ease-in-out infinite;
+      }
+
+      @keyframes splash-qa-slide {
+        0%, 100% { left: 26%; }
+        50% { left: 74%; }
+      }
+
+      .splash-mini-tools {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .splash-mini-chip {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.58rem;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(113, 113, 122, 0.1);
+        color: #52525b;
+        animation: splash-chip-glow 3.2s ease-in-out infinite;
+      }
+      .splash-mini-chip:nth-child(2) { animation-delay: 0.4s; }
+      .splash-mini-chip:nth-child(3) { animation-delay: 0.8s; }
+      .splash-mini-chip:nth-child(4) { animation-delay: 1.2s; }
+
+      @keyframes splash-chip-glow {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 1; color: #ff6b00; }
+      }
+      html.dark .splash-mini-chip {
+        background: rgba(255, 255, 255, 0.06);
+        color: #d4d4d8;
+      }
+
+      .splash-status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 220px;
+        gap: 0.5rem;
+      }
+
+      .splash-craft-pct {
+        font-size: 0.7rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        color: #ff6b00;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .splash-craft-status {
+        font-size: 0.72rem;
+        font-family: 'JetBrains Mono', monospace;
+        color: #71717a;
+        min-height: 1.1rem;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      html.dark .splash-craft-status {
+        color: #a1a1aa;
+      }
+
+      .splash-craft-status.fade {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+
+      .splash-svg-brackets {
+        stroke-dasharray: 44;
+        stroke-dashoffset: 44;
+        animation: splash-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes splash-draw {
+        to { stroke-dashoffset: 0; }
+      }
+
+      .splash-footer-note {
+        position: absolute;
+        bottom: 26px;
+        z-index: 1;
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #a1a1aa;
+      }
+
+      html.dark .splash-footer-note {
+        color: #52525b;
       }
 
       #app-splash-loader.loaded {
         opacity: 0;
         visibility: hidden;
-        transform: scale(1.02);
+        filter: blur(8px);
+        transform: scale(1.035);
         pointer-events: none;
       }
     </style>
   </head>
   <body>
-    <!-- Instant Pre-Hydration Branded v2.0.0 Launch Splash Loader -->
+    <!-- Instant Pre-Hydration Branded Launch Splash Loader -->
     <div id="app-splash-loader">
-      <div class="splash-box">
-        <div class="splash-orbit-wrap">
-          <div class="splash-orbit-glow"></div>
-          <div class="splash-orbit-ring"></div>
-          <div class="splash-logo-wrap">
-            <div class="splash-laser-beam"></div>
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" stroke-width="2" stroke-dasharray="2 2" />
-              <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" stroke-width="2.5" />
-              <path d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="#ffffff" stroke-width="2.5" />
-              <path d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="#ffffff" stroke-width="2.5" />
-              <circle cx="12" cy="12" r="2.2" fill="#ff6b00" stroke="#ffffff" stroke-width="1" />
-            </svg>
+      <div class="splash-backdrop-glow"></div>
+      <div class="splash-silk-ribbon"></div>
+      <div class="splash-silk-ribbon two"></div>
+      <div class="splash-backdrop-grid"></div>
+      <div class="splash-grain"></div>
+      <div class="splash-cursor-light" id="splash-cursor-light"></div>
+
+      <!-- Floating 3D Workspace Preview Cards -->
+      <div class="splash-bento-layer" aria-hidden="true">
+        <div class="splash-bento-card c1 lit" data-card="0">
+          <div class="splash-bento-head">
+            <span>Code Compare</span>
+            <span class="splash-bento-tag">DIFF</span>
+          </div>
+          <div class="splash-mini-line del"></div>
+          <div class="splash-mini-line add"></div>
+          <div class="splash-mini-line muted"></div>
+        </div>
+
+        <div class="splash-bento-card c2" data-card="1">
+          <div class="splash-bento-head">
+            <span>Design Studio</span>
+            <span class="splash-bento-tag">AA 7.4:1</span>
+          </div>
+          <div class="splash-mini-swatches">
+            <span class="splash-mini-swatch" style="background:#ff6b00"></span>
+            <span class="splash-mini-swatch" style="background:#6366f1"></span>
+            <span class="splash-mini-swatch" style="background:#10b981"></span>
+            <span class="splash-mini-swatch" style="background:#18181b"></span>
           </div>
         </div>
 
-        <div class="splash-title">
-          <span>Align Studio</span>
-          <span class="splash-badge">v2.0.0</span>
+        <div class="splash-bento-card c3" data-card="2">
+          <div class="splash-bento-head">
+            <span>Visual QA</span>
+            <span class="splash-bento-tag">PIXEL</span>
+          </div>
+          <div class="splash-mini-qa"></div>
         </div>
 
-        <div class="splash-chips">
-          <span class="splash-chip hi">Design Studio</span>
-          <span class="splash-chip hi">Visual Diff</span>
-          <span class="splash-chip">HTML / CSS Live</span>
-          <span class="splash-chip">16 Dev Tools</span>
+        <div class="splash-bento-card c4" data-card="3">
+          <div class="splash-bento-head">
+            <span>Dev Utilities</span>
+            <span class="splash-bento-tag">16 TOOLS</span>
+          </div>
+          <div class="splash-mini-tools">
+            <span class="splash-mini-chip">JSON</span>
+            <span class="splash-mini-chip">JWT</span>
+            <span class="splash-mini-chip">.env</span>
+            <span class="splash-mini-chip">cURL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="splash-stage">
+        <div class="splash-emblem-stage">
+          <div class="splash-aura"></div>
+          <div class="splash-plinth">
+            <div class="splash-logo-wrap">
+              <div class="splash-laser-beam"></div>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="22" stroke="#ff6b00" stroke-width="2" stroke-dasharray="2 2" />
+                <line x1="4" y1="12" x2="20" y2="12" stroke="#ff6b00" stroke-width="2.3" />
+                <path class="splash-svg-brackets" d="M8 6H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" stroke="#ffffff" stroke-width="2.3" />
+                <path class="splash-svg-brackets" d="M16 6h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3" stroke="#ffffff" stroke-width="2.3" />
+                <circle cx="12" cy="12" r="2.1" fill="#ff6b00" stroke="#ffffff" stroke-width="1" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="splash-brand">
+          <div class="splash-title">
+            <span class="splash-title-text">Align Studio</span>
+          </div>
+          <div class="splash-subtitle">Developer, Design &amp; Visual QA Suite</div>
         </div>
 
         <div class="splash-progress-track">
-          <div class="splash-progress-bar"></div>
+          <div class="splash-progress-fill"></div>
         </div>
 
-        <div class="splash-status">
-          <span class="splash-dot"></span>
-          <span>Preparing your v2.0.0 workspace...</span>
+        <div class="splash-craft-steps" id="splash-craft-steps">
+          <span class="splash-step active" data-step="0"><span class="splash-step-dot"></span>Code</span>
+          <span class="splash-step" data-step="1"><span class="splash-step-dot"></span>Design</span>
+          <span class="splash-step" data-step="2"><span class="splash-step-dot"></span>QA</span>
+          <span class="splash-step" data-step="3"><span class="splash-step-dot"></span>Tools</span>
+        </div>
+
+        <div class="splash-status-row">
+          <div class="splash-craft-status" id="splash-craft-status">Crafting diff engine...</div>
+          <div class="splash-craft-pct" id="splash-craft-pct">0%</div>
         </div>
       </div>
+
+      <div class="splash-footer-note">Crafted by VAPTechSol</div>
     </div>
+
+    <script>
+      (function () {
+        var stages = [
+          { at: 0, step: 0, text: 'Crafting diff engine...' },
+          { at: 1150, step: 1, text: 'Calibrating Design Studio...' },
+          { at: 2300, step: 2, text: 'Assembling Visual QA...' },
+          { at: 3450, step: 3, text: 'Loading 16 dev utilities...' },
+          { at: 4400, step: 4, text: 'Workspace crafted.' }
+        ];
+        var statusEl = document.getElementById('splash-craft-status');
+        var pctEl = document.getElementById('splash-craft-pct');
+        var stepEls = document.querySelectorAll('#splash-craft-steps .splash-step');
+        var cardEls = document.querySelectorAll('.splash-bento-card');
+
+        stages.forEach(function (s) {
+          setTimeout(function () {
+            if (!document.getElementById('app-splash-loader')) return;
+            stepEls.forEach(function (el, idx) {
+              el.classList.toggle('done', idx < s.step);
+              el.classList.toggle('active', idx === s.step);
+            });
+            cardEls.forEach(function (el, idx) {
+              el.classList.toggle('lit', idx <= s.step);
+            });
+            if (statusEl) {
+              statusEl.classList.add('fade');
+              setTimeout(function () {
+                statusEl.textContent = s.text;
+                statusEl.classList.remove('fade');
+              }, 160);
+            }
+          }, s.at);
+        });
+
+        var start = performance.now();
+        var duration = 4850;
+        function tick(now) {
+          if (!document.getElementById('app-splash-loader') || !pctEl) return;
+          var t = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          pctEl.textContent = Math.round(eased * 100) + '%';
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        var loader = document.getElementById('app-splash-loader');
+        var cursorLight = document.getElementById('splash-cursor-light');
+        var bentoLayer = document.querySelector('.splash-bento-layer');
+        if (loader) {
+          loader.addEventListener('pointermove', function (e) {
+            if (cursorLight) {
+              cursorLight.style.left = e.clientX + 'px';
+              cursorLight.style.top = e.clientY + 'px';
+            }
+            if (bentoLayer) {
+              var rx = ((e.clientX / window.innerWidth) - 0.5) * 14;
+              var ry = ((e.clientY / window.innerHeight) - 0.5) * 10;
+              bentoLayer.style.transform = 'translate3d(' + (-rx) + 'px,' + (-ry) + 'px,0)';
+            }
+          });
+        }
+      })();
+    </script>
 
     <div id="root"></div>
     <noscript>

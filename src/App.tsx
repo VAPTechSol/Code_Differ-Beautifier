@@ -15,12 +15,12 @@ import {
   X,
   DownloadSimple,
   DotsThree,
-  ShieldCheck,
   Eye,
   CaretDown,
   FlowArrow,
   Browser,
-  RocketLaunch
+  RocketLaunch,
+  Palette
 } from '@phosphor-icons/react';
 import {
   AnimatedIcon,
@@ -97,8 +97,8 @@ function App() {
   const [initialRoute] = useState(() => resolveRouteFromLocation());
   const [activeTab, setActiveTab] = useState<Tab>(initialRoute.tab);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [designExpanded, setDesignExpanded] = useState(true);
-  const [utilitiesExpanded, setUtilitiesExpanded] = useState(true);
+  const [designExpanded, setDesignExpanded] = useState(() => initialRoute.tab === 'design');
+  const [utilitiesExpanded, setUtilitiesExpanded] = useState(() => initialRoute.tab === 'toolbox');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
@@ -461,21 +461,14 @@ function App() {
         </div>
 
         <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col gap-2 text-[11px] text-zinc-400">
-          <div className="flex items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-emerald-500" />
-              <span>100% Client-Side</span>
-            </span>
-            {visitorCount !== null && (
-              <>
-                <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                <span className="inline-flex items-center gap-1 font-mono">
-                  <Eye size={12} className="text-[#ff6b00]" />
-                  <span>{visitorCount.toLocaleString()} visits</span>
-                </span>
-              </>
-            )}
-          </div>
+          {visitorCount !== null && (
+            <div className="flex items-center justify-center">
+              <span className="inline-flex items-center gap-1 font-mono">
+                <Eye size={12} className="text-[#ff6b00]" />
+                <span>{visitorCount.toLocaleString()} visits</span>
+              </span>
+            </div>
+          )}
           <div className="text-center">
             Made with ❤️ by{' '}
             <a
@@ -492,61 +485,67 @@ function App() {
 
       {/* Desktop Left Sidebar (>= md) */}
       <aside
-        className={`hidden md:flex relative z-20 h-full bg-[var(--bg-sidebar)] border-r border-zinc-200/80 dark:border-white/[0.08] flex-col justify-between transition-all duration-200 ease-out select-none shrink-0 ${
-          sidebarCollapsed ? 'w-[60px]' : 'w-64'
+        className={`hidden md:flex relative z-20 h-full bg-[var(--bg-sidebar)]/95 backdrop-blur-xl border-r border-zinc-200/70 dark:border-white/[0.06] flex-col justify-between transition-all duration-200 ease-out select-none shrink-0 ${
+          sidebarCollapsed ? 'w-[60px]' : 'w-[244px]'
         }`}
       >
         {/* Brand Header */}
-        <div className={`h-14 flex items-center border-b border-zinc-200/80 dark:border-white/[0.07] shrink-0 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
+        <div className={`h-13 flex items-center shrink-0 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-3.5'}`}>
           <div
             className="flex items-center gap-2.5 cursor-pointer group min-w-0"
             onClick={() => setActiveTab('diff')}
           >
-            <BrandMark />
+            <BrandMark size="sm" />
             {!sidebarCollapsed && (
-              <div className="min-w-0 animate-fade-in">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-[15px] tracking-tight text-zinc-900 dark:text-white leading-none group-hover:text-[#ff6b00] transition-colors">
-                    Align
-                  </span>
-                  <span className="text-[10px] font-semibold text-[#ff6b00] px-1.5 py-0.5 rounded-full bg-[#ff6b00]/10 border border-[#ff6b00]/20 leading-none">
-                    Studio
-                  </span>
-                </div>
-                <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium block mt-0.5 truncate">
-                  Developer Suite
+              <div className="flex items-baseline gap-1.5 min-w-0 animate-fade-in">
+                <span className="font-semibold text-[15px] tracking-tight text-zinc-900 dark:text-white leading-none group-hover:text-[#ff6b00] transition-colors">
+                  Align
+                </span>
+                <span className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500 leading-none">
+                  Studio
                 </span>
               </div>
             )}
           </div>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setIsWhatsNewOpen(true)}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+              title={`What's New in v${VERSION}`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff6b00]" />
+              <span>v{VERSION}</span>
+            </button>
+          )}
         </div>
 
         {/* Command Palette Quick Search */}
-        <div className="px-2.5 pt-3 pb-1">
+        <div className="px-3 pb-2">
           <button
             onClick={() => setIsCommandPaletteOpen(true)}
-            className={`w-full flex items-center justify-between h-8 rounded-lg text-xs bg-white dark:bg-white/[0.04] border border-zinc-200/90 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.16] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-all cursor-pointer shadow-2xs ${
+            className={`w-full flex items-center justify-between h-8 rounded-lg text-[12px] bg-white/80 dark:bg-white/[0.03] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08] hover:ring-zinc-950/[0.14] dark:hover:ring-white/[0.16] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-all cursor-pointer ${
               sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
             }`}
             title="Quick Search & Commands (Ctrl + K)"
           >
             <div className="flex items-center gap-2">
               <AnimatedSearch size={13} className="text-zinc-400 shrink-0" />
-              {!sidebarCollapsed && <span>Search...</span>}
+              {!sidebarCollapsed && <span>Search tools...</span>}
             </div>
             {!sidebarCollapsed && (
-              <kbd className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-400">
-                ⌘K
+              <kbd className="text-[10px] font-sans font-medium px-1.5 py-0.5 rounded bg-zinc-100/90 dark:bg-white/[0.06] text-zinc-400 tracking-wide">
+                ⌘ K
               </kbd>
             )}
           </button>
         </div>
 
         {/* Navigation Groups */}
-        <nav aria-label="Workspace and utility navigation" className="flex-1 px-2.5 py-2 flex flex-col gap-0.5 overflow-y-auto min-h-0">
+        <nav aria-label="Workspace and studio navigation" className="flex-1 px-2.5 py-1 flex flex-col gap-0.5 overflow-y-auto min-h-0 scrollbar-none">
           {!sidebarCollapsed && (
-            <span className="px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              Tools
+            <span className="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
+              Workspaces
             </span>
           )}
           {primaryNavItems.map((item) => {
@@ -556,13 +555,16 @@ function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
+                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
                 } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
                 title={sidebarCollapsed ? item.label : undefined}
               >
+                {isActive && !sidebarCollapsed && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
+                )}
                 <AnimatedIcon
                   icon={Icon}
                   size={15}
@@ -575,207 +577,215 @@ function App() {
                   }
                 />
                 {!sidebarCollapsed && (
-                  <span className="text-[13px] truncate">{item.label}</span>
+                  <span className="text-[13px] tracking-[-0.01em] truncate">{item.label}</span>
                 )}
               </button>
             );
           })}
 
-          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
+          <div className="my-2.5 border-t border-zinc-200/60 dark:border-white/[0.05]" />
 
           {!sidebarCollapsed && (
-            <button
-              type="button"
-              onClick={() => setDesignExpanded(!designExpanded)}
-              className="w-full flex items-center justify-between px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
-            >
-              <span>Design Studio ({DESIGN_ITEMS.length})</span>
-              <CaretDown
-                size={12}
-                weight="bold"
-                className={`transition-transform duration-150 ${designExpanded ? 'rotate-0' : '-rotate-90'}`}
-              />
-            </button>
-          )}
-          {(sidebarCollapsed || designExpanded) && (
-            <div className={sidebarCollapsed ? 'flex flex-col gap-0.5' : 'grid grid-cols-2 gap-1'}>
-              {DESIGN_ITEMS.map((item, idx) => {
-                const Icon = item.icon;
-                const isActive = activeTab === 'design' && designInitialTool === item.id;
-                const isLastOdd = !sidebarCollapsed && idx === DESIGN_ITEMS.length - 1 && DESIGN_ITEMS.length % 2 === 1;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleDesignSelect(item.id)}
-                    className={`relative flex items-center gap-1.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
-                      isLastOdd ? 'col-span-2' : ''
-                    } ${
-                      isActive
-                        ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
-                    } ${sidebarCollapsed ? 'h-8 justify-center px-0' : 'h-7.5 px-2'}`}
-                    title={sidebarCollapsed ? item.label : item.description}
-                  >
-                    <AnimatedIcon
-                      icon={Icon}
-                      size={14}
-                      active={isActive}
-                      effect="lift"
-                      className={
-                        isActive
-                          ? 'text-[#ff6b00] shrink-0'
-                          : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
-                      }
-                    />
-                    {!sidebarCollapsed && (
-                      <span className="text-[11.5px] truncate">{item.label}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
-
-          {!sidebarCollapsed && (
-            <button
-              type="button"
-              onClick={() => setUtilitiesExpanded(!utilitiesExpanded)}
-              className="w-full flex items-center justify-between px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
-            >
-              <span>Dev Utilities ({TOOLBOX_ITEMS.length})</span>
-              <CaretDown
-                size={12}
-                weight="bold"
-                className={`transition-transform duration-150 ${utilitiesExpanded ? 'rotate-0' : '-rotate-90'}`}
-              />
-            </button>
-          )}
-          {(sidebarCollapsed || utilitiesExpanded) && (
-            <div className={sidebarCollapsed ? 'flex flex-col gap-0.5' : 'grid grid-cols-2 gap-1'}>
-              {TOOLBOX_ITEMS.map((item, idx) => {
-                const Icon = item.icon;
-                const isActive = activeTab === 'toolbox' && toolboxInitialTool === item.id;
-                const isLastOdd = !sidebarCollapsed && idx === TOOLBOX_ITEMS.length - 1 && TOOLBOX_ITEMS.length % 2 === 1;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleToolboxSelect(item.id)}
-                    className={`relative flex items-center gap-1.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
-                      isLastOdd ? 'col-span-2' : ''
-                    } ${
-                      isActive
-                        ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
-                    } ${sidebarCollapsed ? 'h-8 justify-center px-0' : 'h-7.5 px-2'}`}
-                    title={sidebarCollapsed ? item.label : item.description}
-                  >
-                    <AnimatedIcon
-                      icon={Icon}
-                      size={14}
-                      active={isActive}
-                      effect="lift"
-                      className={
-                        isActive
-                          ? 'text-[#ff6b00] shrink-0'
-                          : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
-                      }
-                    />
-                    {!sidebarCollapsed && (
-                      <span className="text-[11.5px] truncate">{item.label}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="my-2 border-t border-zinc-200/70 dark:border-white/[0.06]" />
-
-          {!sidebarCollapsed && (
-            <span className="px-2.5 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              More
+            <span className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
+              Suites
             </span>
           )}
-          <button
-            onClick={() => setIsWhatsNewOpen(true)}
-            className={`relative flex items-center justify-between h-8.5 rounded-lg transition-all duration-150 group cursor-pointer bg-[#ff6b00]/8 hover:bg-[#ff6b00]/14 text-zinc-900 dark:text-white border border-[#ff6b00]/20 mb-0.5 ${
-              sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
-            }`}
-            title="See What's New in Align Studio v2.0.0"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <AnimatedIcon
-                icon={RocketLaunch}
-                size={15}
-                active
-                effect="tilt"
-                className="text-[#ff6b00] shrink-0"
-              />
-              {!sidebarCollapsed && (
-                <span className="text-[13px] font-semibold truncate">What&rsquo;s New</span>
+
+          {/* Design Studio Suite */}
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                if (sidebarCollapsed) {
+                  setActiveTab('design');
+                } else if (activeTab !== 'design') {
+                  setActiveTab('design');
+                  setDesignExpanded(true);
+                } else {
+                  setDesignExpanded((prev) => !prev);
+                }
+              }}
+              className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
+                activeTab === 'design'
+                  ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+              } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
+              title="Design Studio — 5 Visual UI & CSS Tools"
+            >
+              {activeTab === 'design' && !sidebarCollapsed && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
               )}
-            </div>
-            {!sidebarCollapsed && (
-              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#ff6b00] text-white leading-none shrink-0">
-                v{VERSION}
-              </span>
-            )}
-          </button>
-          {secondaryNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
-                  isActive
-                    ? 'bg-white dark:bg-white/[0.08] text-zinc-900 dark:text-white font-semibold shadow-2xs border border-zinc-200/80 dark:border-white/[0.08]'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04] font-medium border border-transparent'
-                } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
-                title={sidebarCollapsed ? item.label : undefined}
-              >
+              <span className="flex items-center gap-2.5 min-w-0">
                 <AnimatedIcon
-                  icon={Icon}
+                  icon={Palette}
                   size={15}
-                  active={isActive}
+                  active={activeTab === 'design'}
                   effect="lift"
                   className={
-                    isActive
+                    activeTab === 'design'
                       ? 'text-[#ff6b00] shrink-0'
                       : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
                   }
                 />
                 {!sidebarCollapsed && (
-                  <span className="text-[13px] truncate">{item.label}</span>
+                  <span className="text-[13px] tracking-[-0.01em] truncate">Design Studio</span>
                 )}
-              </button>
-            );
-          })}
+              </span>
+              {!sidebarCollapsed && (
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500">
+                    {DESIGN_ITEMS.length}
+                  </span>
+                  <CaretDown
+                    size={11}
+                    weight="bold"
+                    className={`text-zinc-400 transition-transform duration-150 ${designExpanded ? 'rotate-0' : '-rotate-90'}`}
+                  />
+                </span>
+              )}
+            </button>
+
+            {!sidebarCollapsed && designExpanded && (
+              <div className="mt-1 ml-3.5 pl-2.5 border-l border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-0.5 animate-fade-in">
+                {DESIGN_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === 'design' && designInitialTool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleDesignSelect(item.id)}
+                      className={`flex items-center gap-2 h-7 px-2 rounded-md text-left transition-all duration-150 cursor-pointer ${
+                        isActive
+                          ? 'text-[#ff6b00] bg-[#ff6b00]/8 font-medium'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-white/[0.04]'
+                      }`}
+                      title={item.description}
+                    >
+                      <Icon size={13} weight={isActive ? 'duotone' : 'regular'} className="shrink-0" />
+                      <span className="text-[12px] truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Dev Utilities Suite */}
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                if (sidebarCollapsed) {
+                  setActiveTab('toolbox');
+                } else if (activeTab !== 'toolbox') {
+                  setActiveTab('toolbox');
+                  setUtilitiesExpanded(true);
+                } else {
+                  setUtilitiesExpanded((prev) => !prev);
+                }
+              }}
+              className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
+                activeTab === 'toolbox'
+                  ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+              } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
+              title="Dev Utilities — 16 Offline Developer Tools"
+            >
+              {activeTab === 'toolbox' && !sidebarCollapsed && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
+              )}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <AnimatedIcon
+                  icon={Wrench}
+                  size={15}
+                  active={activeTab === 'toolbox'}
+                  effect="lift"
+                  className={
+                    activeTab === 'toolbox'
+                      ? 'text-[#ff6b00] shrink-0'
+                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                  }
+                />
+                {!sidebarCollapsed && (
+                  <span className="text-[13px] tracking-[-0.01em] truncate">Dev Utilities</span>
+                )}
+              </span>
+              {!sidebarCollapsed && (
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500">
+                    {TOOLBOX_ITEMS.length}
+                  </span>
+                  <CaretDown
+                    size={11}
+                    weight="bold"
+                    className={`text-zinc-400 transition-transform duration-150 ${utilitiesExpanded ? 'rotate-0' : '-rotate-90'}`}
+                  />
+                </span>
+              )}
+            </button>
+
+            {!sidebarCollapsed && utilitiesExpanded && (
+              <div className="mt-1 ml-3.5 pl-2.5 border-l border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-0.5 animate-fade-in">
+                {TOOLBOX_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === 'toolbox' && toolboxInitialTool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleToolboxSelect(item.id)}
+                      className={`flex items-center gap-2 h-7 px-2 rounded-md text-left transition-all duration-150 cursor-pointer ${
+                        isActive
+                          ? 'text-[#ff6b00] bg-[#ff6b00]/8 font-medium'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-white/[0.04]'
+                      }`}
+                      title={item.description}
+                    >
+                      <Icon size={13} weight={isActive ? 'duotone' : 'regular'} className="shrink-0" />
+                      <span className="text-[12px] truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Sidebar Footer Controls */}
-        <div className="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-2 shrink-0">
-          {isInstallable && !isInstalled && (
-            <button
-              onClick={() => setIsInstallModalOpen(true)}
-              className={`flex items-center gap-2 h-8 rounded-lg text-xs font-semibold bg-[#ff6b00]/10 border border-[#ff6b00]/25 text-[#ff6b00] hover:bg-[#ff6b00] hover:text-white transition-all cursor-pointer ${
-                sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'
-              }`}
-              title="Install Align Studio App (PWA)"
-            >
-              <DownloadSimple size={14} weight="duotone" />
-              {!sidebarCollapsed && <span>Install Desktop App</span>}
-            </button>
+        {/* Minimal Sidebar Footer */}
+        <div className="px-2.5 py-2 border-t border-zinc-200/60 dark:border-white/[0.05] flex flex-col gap-1 shrink-0">
+          {!sidebarCollapsed && (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setActiveTab('destress')}
+                className={`flex-1 flex items-center gap-2 h-7.5 px-2 rounded-lg text-[12px] transition-all cursor-pointer ${
+                  activeTab === 'destress'
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04]'
+                }`}
+                title="Destress Zone — Mini-games & developer break"
+              >
+                <Smiley size={14} weight={activeTab === 'destress' ? 'duotone' : 'regular'} className={activeTab === 'destress' ? 'text-[#ff6b00]' : ''} />
+                <span className="truncate">Destress</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('feature-request')}
+                className={`flex-1 flex items-center gap-2 h-7.5 px-2 rounded-lg text-[12px] transition-all cursor-pointer ${
+                  activeTab === 'feature-request'
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04]'
+                }`}
+                title="Feature Request & Ideas"
+              >
+                <Lightbulb size={14} weight={activeTab === 'feature-request' ? 'duotone' : 'regular'} className={activeTab === 'feature-request' ? 'text-[#ff6b00]' : ''} />
+                <span className="truncate">Ideas</span>
+              </button>
+            </div>
           )}
 
-          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-1.5' : 'justify-between gap-1.5'}`}>
+          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-1' : 'justify-between gap-1'}`}>
             <button
               onClick={toggleTheme}
-              className={`flex items-center gap-2 h-8 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200 dark:hover:border-white/[0.08] transition-all cursor-pointer ${
-                sidebarCollapsed ? 'w-9 justify-center px-0' : 'flex-1 px-2.5'
+              className={`flex items-center gap-2 h-8 rounded-lg text-[12px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.05] transition-all cursor-pointer ${
+                sidebarCollapsed ? 'w-9 justify-center px-0' : 'flex-1 px-2'
               }`}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -783,12 +793,32 @@ function App() {
               {!sidebarCollapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
             </button>
 
+            {isInstallable && !isInstalled && (
+              <button
+                onClick={() => setIsInstallModalOpen(true)}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-[#ff6b00] hover:bg-[#ff6b00]/10 transition-all cursor-pointer shrink-0"
+                title="Install Align Studio Desktop App (PWA)"
+              >
+                <DownloadSimple size={15} weight="duotone" />
+              </button>
+            )}
+
+            {sidebarCollapsed && (
+              <button
+                onClick={() => setIsWhatsNewOpen(true)}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-[#ff6b00] hover:bg-zinc-200/45 dark:hover:bg-white/[0.05] transition-all cursor-pointer shrink-0"
+                title={`What's New in v${VERSION}`}
+              >
+                <RocketLaunch size={15} weight="duotone" />
+              </button>
+            )}
+
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200 dark:hover:border-white/[0.08] transition-all cursor-pointer shrink-0"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.05] transition-all cursor-pointer shrink-0"
               title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
-              <SidebarSimple size={16} weight={sidebarCollapsed ? 'duotone' : 'regular'} />
+              <SidebarSimple size={15} weight={sidebarCollapsed ? 'duotone' : 'regular'} />
             </button>
           </div>
         </div>

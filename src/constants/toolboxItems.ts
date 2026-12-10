@@ -55,9 +55,9 @@ export const TOOLBOX_ITEMS: ToolboxItemMeta[] = [
   { id: 'url', label: 'URL Encode', description: 'Encode & decode URI components', icon: Link },
   { id: 'case', label: 'Case Convert', description: 'camel, snake, kebab & PascalCase', icon: TextAa },
   { id: 'hash', label: 'Hash & SHA', description: 'SHA-256, SHA-512 & SHA-1 digests', icon: ShieldCheck },
-  { id: 'jwt', label: 'JWT Inspector', description: 'Decode JWT header & payload claims', icon: Key },
-  { id: 'env', label: '.env Compare', description: 'Diff environment configs with secret masking', icon: ListChecks },
-  { id: 'curl', label: 'cURL Convert', description: 'cURL to Fetch, Axios, Python & HTTP codes', icon: TerminalWindow },
-  { id: 'schema', label: 'TS / Zod & Mock', description: 'JSON to TypeScript/Zod & generate mock data', icon: CodeBlock },
+  { id: 'jwt', label: 'JWT Decode', description: 'Decode JWT header & payload claims', icon: Key },
+  { id: 'env', label: '.env Diff', description: 'Diff environment configs with secret masking', icon: ListChecks },
+  { id: 'curl', label: 'cURL Tool', description: 'cURL to Fetch, Axios, Python & HTTP codes', icon: TerminalWindow },
+  { id: 'schema', label: 'TS / Zod', description: 'JSON to TypeScript/Zod & generate mock data', icon: CodeBlock },
   { id: 'scratchpad', label: 'Scratchpad', description: 'Auto-saved offline notes buffer', icon: NotePencil }
 ];

@@ -626,3 +626,29 @@ body, .app-container, .card, aside, header, footer, select, input, textarea, .bt
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Reposition Buy Me a Coffee floating widget on mobile above bottom nav bar */
+@media (max-width: 767px) {
+  #bmc-wbtn {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.28) !important;
+  }
+
+  #bmc-wbtn img,
+  #bmc-wbtn svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  #bmc-iframe {
+    bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
