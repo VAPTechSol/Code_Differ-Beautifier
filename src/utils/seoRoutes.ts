@@ -2,6 +2,7 @@ import type { ToolCategory } from '../constants/toolboxItems';
 import type { DesignToolId } from '../constants/designItems';
 
 export type AppTab =
+  | 'home'
   | 'diff'
   | 'image-diff'
   | 'sql-compare'
@@ -28,7 +29,7 @@ export interface RouteSeoEntry {
 export const SEO_ROUTES: RouteSeoEntry[] = [
   {
     path: '/',
-    tab: 'diff',
+    tab: 'home',
     title: 'Align Studio — Online Code Diff, Visual Screenshot Diff, Design Studio & Dev Utilities',
     h1: 'Align Studio Code Compare & Developer Workspace',
     description:
@@ -340,8 +341,11 @@ export function findSeoRoute(
   designTool?: DesignToolId,
   toolboxTool?: ToolCategory
 ): RouteSeoEntry {
-  if (tab === 'diff') {
+  if (tab === 'home') {
     return SEO_ROUTES[0];
+  }
+  if (tab === 'diff') {
+    return SEO_ROUTES[1];
   }
   if (tab === 'design' && designTool) {
     const match = SEO_ROUTES.find((r) => r.tab === 'design' && r.designTool === designTool);

@@ -16,11 +16,12 @@ import {
   DownloadSimple,
   DotsThree,
   Eye,
-  CaretDown,
   FlowArrow,
   Browser,
   RocketLaunch,
-  Palette
+  Palette,
+  House,
+  PushPin
 } from '@phosphor-icons/react';
 import {
   AnimatedIcon,
@@ -35,6 +36,7 @@ import MarkdownStudio from './components/MarkdownStudio';
 import HtmlCssPreview from './components/HtmlCssPreview';
 import DesignStudio from './components/DesignStudio';
 import DevToolbox from './components/DevToolbox';
+import HomeHub, { ALL_HUB_TOOLS, type ToolEntry } from './components/HomeHub';
 import EditorSkeleton from './components/EditorSkeleton';
 import { TOOLBOX_ITEMS, type ToolCategory } from './constants/toolboxItems';
 import { DESIGN_ITEMS, type DesignToolId } from './constants/designItems';
@@ -47,6 +49,7 @@ import { usePWAInstall } from './hooks/usePWAInstall';
 import { useVisitorCount } from './hooks/useVisitorCount';
 import { useDocumentSeo } from './hooks/useDocumentSeo';
 import { resolveRouteFromLocation } from './utils/seoRoutes';
+import { getUsageMap, trackToolUsage, type ToolUsageMap } from './utils/usageTracker';
 import { useTheme } from './context/ThemeContext';
 import './App.css';
 import { VERSION } from './version';
@@ -54,6 +57,7 @@ import { VERSION } from './version';
 const DiagramStudio = lazy(() => import('./components/DiagramStudio'));
 
 type Tab =
+  | 'home'
   | 'diff'
   | 'image-diff'
   | 'sql-compare'
@@ -97,8 +101,31 @@ function App() {
   const [initialRoute] = useState(() => resolveRouteFromLocation());
   const [activeTab, setActiveTab] = useState<Tab>(initialRoute.tab);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [designExpanded, setDesignExpanded] = useState(() => initialRoute.tab === 'design');
-  const [utilitiesExpanded, setUtilitiesExpanded] = useState(() => initialRoute.tab === 'toolbox');
+  const [pinnedKeys, setPinnedKeys] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('align-studio-pinned-tools');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return ['tab:diff', 'tab:beautifier', 'toolbox:json'];
+  });
+  const [recentKeys, setRecentKeys] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('align-studio-recent-tools');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
+  const [usageMap, setUsageMap] = useState<ToolUsageMap>(() => getUsageMap());
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
@@ -156,15 +183,53 @@ function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  const primaryNavItems = [
+  const recordRecentKey = (key: string) => {
+    setUsageMap(trackToolUsage(key));
+    setRecentKeys((prev) => {
+      const next = [key, ...prev.filter((k) => k !== key)].slice(0, 8);
+      try {
+        localStorage.setItem('align-studio-recent-tools', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleTogglePin = (key: string) => {
+    setPinnedKeys((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key].slice(0, 6);
+      try {
+        localStorage.setItem('align-studio-pinned-tools', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleLaunchHubTool = (entry: ToolEntry) => {
+    if (entry.designTool) setDesignInitialTool(entry.designTool);
+    if (entry.toolboxTool) setToolboxInitialTool(entry.toolboxTool);
+    setActiveTab(entry.tab);
+    recordRecentKey(entry.key);
+    setIsMobileMenuOpen(false);
+  };
+
+  const compareNavItems = [
     { id: 'diff' as Tab, label: 'Code Compare', icon: GitDiff, description: 'Side-by-side & inline code diffs' },
     { id: 'image-diff' as Tab, label: 'Visual Diff', icon: Images, description: 'Screenshot slider & pixel compare' },
-    { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Dialect-aware SQL query diffs' },
+    { id: 'sql-compare' as Tab, label: 'SQL Compare', icon: Database, description: 'Dialect-aware SQL query diffs' }
+  ];
+
+  const formatNavItems = [
     { id: 'beautifier' as Tab, label: 'Beautifier', icon: Sparkle, description: 'Format JS, TS, HTML, CSS, JSON & SQL' },
     { id: 'markdown' as Tab, label: 'Markdown Studio', icon: BookOpen, description: 'Dual-pane markdown editor & export' },
     { id: 'html-css' as Tab, label: 'HTML / CSS Preview', icon: Browser, description: 'Live responsive HTML & CSS sandbox' },
     { id: 'diagrams' as Tab, label: 'Mermaid Diagrams', icon: FlowArrow, description: 'Live flowcharts, sequence & ER diagrams' }
   ];
+
+  const primaryNavItems = [...compareNavItems, ...formatNavItems];
 
   const secondaryNavItems = [
     { id: 'destress' as Tab, label: 'Destress Zone', icon: Smiley, description: 'Mini-games & quick developer break' },
@@ -543,24 +608,91 @@ function App() {
 
         {/* Navigation Groups */}
         <nav aria-label="Workspace and studio navigation" className="flex-1 px-2.5 py-1 flex flex-col gap-0.5 overflow-y-auto min-h-0 scrollbar-none">
+          {/* Home Hub */}
+          <button
+            onClick={() => setActiveTab('home')}
+            className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+              activeTab === 'home'
+                ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+            } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
+            title="Home — All Tools & Pinned"
+          >
+            {activeTab === 'home' && !sidebarCollapsed && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
+            )}
+            <AnimatedIcon
+              icon={House}
+              size={15}
+              active={activeTab === 'home'}
+              effect="lift"
+              className={
+                activeTab === 'home'
+                  ? 'text-[#ff6b00] shrink-0'
+                  : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+              }
+            />
+            {!sidebarCollapsed && <span className="text-[13px] tracking-[-0.01em] truncate">Home</span>}
+          </button>
+
+          {/* Pinned Quick-Access */}
+          {!sidebarCollapsed && pinnedKeys.length > 0 && (
+            <>
+              <div className="my-2 border-t border-zinc-200/60 dark:border-white/[0.05]" />
+              <span className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500 flex items-center gap-1">
+                <PushPin size={10} weight="fill" className="text-[#ff6b00]" />
+                Pinned
+              </span>
+              {pinnedKeys.map((key) => {
+                const entry = ALL_HUB_TOOLS.find((t) => t.key === key);
+                if (!entry) return null;
+                const Icon = entry.icon;
+                const isActive =
+                  activeTab === entry.tab &&
+                  (!entry.designTool || designInitialTool === entry.designTool) &&
+                  (!entry.toolboxTool || toolboxInitialTool === entry.toolboxTool);
+                return (
+                  <button
+                    key={`pin-${entry.key}`}
+                    onClick={() => handleLaunchHubTool(entry)}
+                    className={`relative flex items-center gap-2.5 h-7.5 px-2.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+                      isActive
+                        ? 'text-[#ff6b00] bg-[#ff6b00]/8 font-medium'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04]'
+                    }`}
+                    title={entry.description}
+                  >
+                    <Icon size={13.5} weight={isActive ? 'duotone' : 'regular'} className="shrink-0" />
+                    <span className="text-[12.5px] truncate">{entry.label}</span>
+                  </button>
+                );
+              })}
+            </>
+          )}
+
+          <div className="my-2 border-t border-zinc-200/60 dark:border-white/[0.05]" />
+
           {!sidebarCollapsed && (
-            <span className="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
-              Workspaces
+            <span className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
+              Compare
             </span>
           )}
-          {primaryNavItems.map((item) => {
+          {compareNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  recordRecentKey(`tab:${item.id}`);
+                }}
                 className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
                   isActive
                     ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
                 } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
-                title={sidebarCollapsed ? item.label : undefined}
+                title={sidebarCollapsed ? item.label : item.description}
               >
                 {isActive && !sidebarCollapsed && (
                   <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
@@ -583,171 +715,132 @@ function App() {
             );
           })}
 
-          <div className="my-2.5 border-t border-zinc-200/60 dark:border-white/[0.05]" />
+          <div className="my-2 border-t border-zinc-200/60 dark:border-white/[0.05]" />
 
           {!sidebarCollapsed && (
-            <span className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
+            <span className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
+              Format &amp; Preview
+            </span>
+          )}
+          {formatNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  recordRecentKey(`tab:${item.id}`);
+                }}
+                className={`relative flex items-center gap-2.5 h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+                } ${sidebarCollapsed ? 'justify-center px-0' : 'px-2.5'}`}
+                title={sidebarCollapsed ? item.label : item.description}
+              >
+                {isActive && !sidebarCollapsed && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
+                )}
+                <AnimatedIcon
+                  icon={Icon}
+                  size={15}
+                  active={isActive}
+                  effect="lift"
+                  className={
+                    isActive
+                      ? 'text-[#ff6b00] shrink-0'
+                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                  }
+                />
+                {!sidebarCollapsed && (
+                  <span className="text-[13px] tracking-[-0.01em] truncate">{item.label}</span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="my-2 border-t border-zinc-200/60 dark:border-white/[0.05]" />
+
+          {!sidebarCollapsed && (
+            <span className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-400/90 dark:text-zinc-500">
               Suites
             </span>
           )}
 
           {/* Design Studio Suite */}
-          <div>
-            <button
-              type="button"
-              onClick={() => {
-                if (sidebarCollapsed) {
-                  setActiveTab('design');
-                } else if (activeTab !== 'design') {
-                  setActiveTab('design');
-                  setDesignExpanded(true);
-                } else {
-                  setDesignExpanded((prev) => !prev);
-                }
-              }}
-              className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
-                activeTab === 'design'
-                  ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
-              } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
-              title="Design Studio — 5 Visual UI & CSS Tools"
-            >
-              {activeTab === 'design' && !sidebarCollapsed && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
-              )}
-              <span className="flex items-center gap-2.5 min-w-0">
-                <AnimatedIcon
-                  icon={Palette}
-                  size={15}
-                  active={activeTab === 'design'}
-                  effect="lift"
-                  className={
-                    activeTab === 'design'
-                      ? 'text-[#ff6b00] shrink-0'
-                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
-                  }
-                />
-                {!sidebarCollapsed && (
-                  <span className="text-[13px] tracking-[-0.01em] truncate">Design Studio</span>
-                )}
-              </span>
-              {!sidebarCollapsed && (
-                <span className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500">
-                    {DESIGN_ITEMS.length}
-                  </span>
-                  <CaretDown
-                    size={11}
-                    weight="bold"
-                    className={`text-zinc-400 transition-transform duration-150 ${designExpanded ? 'rotate-0' : '-rotate-90'}`}
-                  />
-                </span>
-              )}
-            </button>
-
-            {!sidebarCollapsed && designExpanded && (
-              <div className="mt-1 ml-3.5 pl-2.5 border-l border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-0.5 animate-fade-in">
-                {DESIGN_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === 'design' && designInitialTool === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleDesignSelect(item.id)}
-                      className={`flex items-center gap-2 h-7 px-2 rounded-md text-left transition-all duration-150 cursor-pointer ${
-                        isActive
-                          ? 'text-[#ff6b00] bg-[#ff6b00]/8 font-medium'
-                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-white/[0.04]'
-                      }`}
-                      title={item.description}
-                    >
-                      <Icon size={13} weight={isActive ? 'duotone' : 'regular'} className="shrink-0" />
-                      <span className="text-[12px] truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('design')}
+            className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+              activeTab === 'design'
+                ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+            } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
+            title="Design Studio — 5 Visual UI & CSS Tools"
+          >
+            {activeTab === 'design' && !sidebarCollapsed && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
             )}
-          </div>
+            <span className="flex items-center gap-2.5 min-w-0">
+              <AnimatedIcon
+                icon={Palette}
+                size={15}
+                active={activeTab === 'design'}
+                effect="lift"
+                className={
+                  activeTab === 'design'
+                    ? 'text-[#ff6b00] shrink-0'
+                    : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                }
+              />
+              {!sidebarCollapsed && (
+                <span className="text-[13px] tracking-[-0.01em] truncate">Design Studio</span>
+              )}
+            </span>
+            {!sidebarCollapsed && (
+              <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500 shrink-0">
+                {DESIGN_ITEMS.length}
+              </span>
+            )}
+          </button>
 
           {/* Dev Utilities Suite */}
-          <div>
-            <button
-              type="button"
-              onClick={() => {
-                if (sidebarCollapsed) {
-                  setActiveTab('toolbox');
-                } else if (activeTab !== 'toolbox') {
-                  setActiveTab('toolbox');
-                  setUtilitiesExpanded(true);
-                } else {
-                  setUtilitiesExpanded((prev) => !prev);
-                }
-              }}
-              className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer ${
-                activeTab === 'toolbox'
-                  ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
-              } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
-              title="Dev Utilities — 16 Offline Developer Tools"
-            >
-              {activeTab === 'toolbox' && !sidebarCollapsed && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
-              )}
-              <span className="flex items-center gap-2.5 min-w-0">
-                <AnimatedIcon
-                  icon={Wrench}
-                  size={15}
-                  active={activeTab === 'toolbox'}
-                  effect="lift"
-                  className={
-                    activeTab === 'toolbox'
-                      ? 'text-[#ff6b00] shrink-0'
-                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
-                  }
-                />
-                {!sidebarCollapsed && (
-                  <span className="text-[13px] tracking-[-0.01em] truncate">Dev Utilities</span>
-                )}
-              </span>
-              {!sidebarCollapsed && (
-                <span className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500">
-                    {TOOLBOX_ITEMS.length}
-                  </span>
-                  <CaretDown
-                    size={11}
-                    weight="bold"
-                    className={`text-zinc-400 transition-transform duration-150 ${utilitiesExpanded ? 'rotate-0' : '-rotate-90'}`}
-                  />
-                </span>
-              )}
-            </button>
-
-            {!sidebarCollapsed && utilitiesExpanded && (
-              <div className="mt-1 ml-3.5 pl-2.5 border-l border-zinc-200/80 dark:border-white/[0.07] flex flex-col gap-0.5 animate-fade-in">
-                {TOOLBOX_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === 'toolbox' && toolboxInitialTool === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleToolboxSelect(item.id)}
-                      className={`flex items-center gap-2 h-7 px-2 rounded-md text-left transition-all duration-150 cursor-pointer ${
-                        isActive
-                          ? 'text-[#ff6b00] bg-[#ff6b00]/8 font-medium'
-                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-white/[0.04]'
-                      }`}
-                      title={item.description}
-                    >
-                      <Icon size={13} weight={isActive ? 'duotone' : 'regular'} className="shrink-0" />
-                      <span className="text-[12px] truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('toolbox')}
+            className={`relative w-full flex items-center h-8.5 rounded-lg transition-all duration-150 group cursor-pointer shrink-0 ${
+              activeTab === 'toolbox'
+                ? 'bg-white dark:bg-white/[0.08] text-zinc-950 dark:text-white font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-950/[0.06] dark:ring-white/[0.08]'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/45 dark:hover:bg-white/[0.04] font-normal'
+            } ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'}`}
+            title="Dev Utilities — 16 Offline Developer Tools"
+          >
+            {activeTab === 'toolbox' && !sidebarCollapsed && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[#ff6b00]" />
             )}
-          </div>
+            <span className="flex items-center gap-2.5 min-w-0">
+              <AnimatedIcon
+                icon={Wrench}
+                size={15}
+                active={activeTab === 'toolbox'}
+                effect="lift"
+                className={
+                  activeTab === 'toolbox'
+                    ? 'text-[#ff6b00] shrink-0'
+                    : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 shrink-0'
+                }
+              />
+              {!sidebarCollapsed && (
+                <span className="text-[13px] tracking-[-0.01em] truncate">Dev Utilities</span>
+              )}
+            </span>
+            {!sidebarCollapsed && (
+              <span className="text-[10.5px] font-mono text-zinc-400 dark:text-zinc-500 shrink-0">
+                {TOOLBOX_ITEMS.length}
+              </span>
+            )}
+          </button>
         </nav>
 
         {/* Minimal Sidebar Footer */}
@@ -830,6 +923,16 @@ function App() {
         <main aria-label={activeSeo.h1} className="content-pane relative z-10 flex-1 overflow-hidden p-2.5 sm:p-4 md:px-6 md:py-4 min-h-0 flex flex-col">
           <h1 className="sr-only">{activeSeo.h1}</h1>
           <div className="max-w-[1680px] mx-auto w-full flex-1 flex flex-col min-h-0">
+            <div className={activeTab === 'home' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
+              <HomeHub
+                pinnedKeys={pinnedKeys}
+                recentKeys={recentKeys}
+                usageMap={usageMap}
+                onTogglePin={handleTogglePin}
+                onLaunchTool={handleLaunchHubTool}
+                onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              />
+            </div>
             <div className={activeTab === 'diff' ? 'flex flex-col flex-1 min-h-0 animate-tab-switch' : 'hidden'}>
               <CodeDiff />
             </div>
@@ -934,6 +1037,18 @@ function App() {
         {/* Mobile Bottom Navigation Bar (< md) */}
         <nav className="md:hidden pb-safe relative z-30 bg-white/95 dark:bg-[#111216]/95 backdrop-blur-md border-t border-zinc-200 dark:border-white/[0.08] px-2 py-1.5 flex items-center justify-around shrink-0 select-none">
           <button
+            onClick={() => handleTabSelect('home')}
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+              activeTab === 'home'
+                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
+                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+            }`}
+          >
+            <House size={18} weight={activeTab === 'home' ? 'duotone' : 'regular'} />
+            <span className="text-[10px] mt-0.5">Home</span>
+          </button>
+
+          <button
             onClick={() => handleTabSelect('diff')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
               activeTab === 'diff'
@@ -958,18 +1073,6 @@ function App() {
           </button>
 
           <button
-            onClick={() => handleTabSelect('sql-compare')}
-            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              activeTab === 'sql-compare'
-                ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            <Database size={18} weight={activeTab === 'sql-compare' ? 'duotone' : 'regular'} />
-            <span className="text-[10px] mt-0.5">SQL</span>
-          </button>
-
-          <button
             onClick={() => handleTabSelect('toolbox')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
               activeTab === 'toolbox'
@@ -984,7 +1087,7 @@ function App() {
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              ['markdown', 'html-css', 'image-diff', 'diagrams', 'design', 'destress', 'feature-request'].includes(activeTab)
+              ['sql-compare', 'markdown', 'html-css', 'image-diff', 'diagrams', 'design', 'destress', 'feature-request'].includes(activeTab)
                 ? 'text-[#ff6b00] bg-[#ff6b00]/10 font-semibold'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
