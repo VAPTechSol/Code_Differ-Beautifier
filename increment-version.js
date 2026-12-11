@@ -19,6 +19,12 @@ try {
   // Write to src/version.ts
   fs.writeFileSync('./src/version.ts', `export const VERSION = '${pkg.version}';\n`);
 
+  // Write to public/version.json for runtime update checks
+  fs.writeFileSync(
+    './public/version.json',
+    JSON.stringify({ version: pkg.version, builtAt: new Date().toISOString() }, null, 2) + '\n'
+  );
+
   console.log(`Successfully incremented version to ${pkg.version}`);
 } catch (error) {
   console.error('Error running increment-version.js:', error);

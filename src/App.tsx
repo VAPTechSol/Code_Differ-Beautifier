@@ -46,6 +46,7 @@ import CommandPalette from './components/CommandPalette';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { WhatsNewModal, type LaunchTarget } from './components/WhatsNewModal';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { useAppUpdate } from './hooks/useAppUpdate';
 import { useVisitorCount } from './hooks/useVisitorCount';
 import { useDocumentSeo } from './hooks/useDocumentSeo';
 import { resolveRouteFromLocation } from './utils/seoRoutes';
@@ -134,6 +135,7 @@ function App() {
   const [toolboxInitialTool, setToolboxInitialTool] = useState<ToolCategory>(initialRoute.toolboxTool);
   const { theme, toggleTheme } = useTheme();
   const { isInstallable, canPromptDirectly, isInstalled, isIOS, installApp } = usePWAInstall();
+  const { showUpdateBanner, latestVersion, applyUpdate, dismissUpdate } = useAppUpdate();
   const visitorCount = useVisitorCount();
   const activeSeo = useDocumentSeo(activeTab, designInitialTool, toolboxInitialTool);
 
@@ -291,6 +293,35 @@ function App() {
         canPromptDirectly={canPromptDirectly}
         isIOS={isIOS}
       />
+
+      {/* Live Release Update Banner */}
+      {showUpdateBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-16 md:bottom-11 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-950 text-white border border-white/15 shadow-2xl backdrop-blur-md animate-fade-in"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#ff6b00] animate-pulse shrink-0" />
+          <span className="text-[12.5px] font-medium whitespace-nowrap">
+            New release available{latestVersion ? ` (v${latestVersion})` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={applyUpdate}
+            className="px-3 py-1 rounded-lg bg-[#ff6b00] hover:bg-[#e56000] text-white text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Update &amp; Reload
+          </button>
+          <button
+            type="button"
+            onClick={dismissUpdate}
+            aria-label="Dismiss update notification"
+            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Mobile Top Header (< md) */}
       <header className="md:hidden pt-safe flex items-center justify-between px-3.5 py-2.5 bg-white/95 dark:bg-[#111216]/95 backdrop-blur-md border-b border-zinc-200 dark:border-white/[0.08] shrink-0 z-30 select-none">
