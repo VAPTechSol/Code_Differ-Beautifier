@@ -62,7 +62,8 @@ export function trackToolUsage(key: string): ToolUsageMap {
   return next;
 }
 
-export function getTopUsedKeys(usageMap: ToolUsageMap, limit = 4): string[] {
+export function getTopUsedKeys(usageMap?: ToolUsageMap | null, limit = 4): string[] {
+  if (!usageMap || typeof usageMap !== 'object') return [];
   return Object.entries(usageMap)
     .sort((a, b) => {
       if (b[1].count !== a[1].count) return b[1].count - a[1].count;

@@ -413,7 +413,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <div className={`grid grid-cols-1 sm:grid-cols-2 ${pinnedTools.length === 0 ? 'lg:grid-cols-3' : ''} gap-2.5`}>
                   {highlightTools.map((tool) => {
                     const Icon = tool.icon;
-                    const count = usageMap[tool.key]?.count;
+                    const count = usageMap?.[tool.key]?.count;
                     return (
                       <button
                         key={tool.key}
